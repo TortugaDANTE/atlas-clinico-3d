@@ -25,6 +25,8 @@ demo = json.load(open(f'{ROOT}/data/case-ejemplo.json')); demo['assets'] = {'ass
 enc('k.bin', b'atlas-clinico-3d:ok')
 enc('d.bin', json.dumps(demo, ensure_ascii=False).encode()); enc('g.bin', rd(f'{ROOT}/assets/generic_abdomen.glb')); enc('ga.bin', rd(f'{ROOT}/assets/generic_abdomen_ar.glb'))
 case = json.load(open(f'{PRIV}/case.json'))
+# Datos de identidad (paciente, edad, institución): privados, solo dentro del payload cifrado
+if os.path.exists(f'{PRIV}/identity.json'): case['case'].update(json.load(open(f'{PRIV}/identity.json')))
 # Documentos clínicos opcionales (laboratorio, impresión…): viven solo en la carpeta privada y entran únicamente al payload cifrado
 if os.path.exists(f'{PRIV}/clinical.json'):
     cl = json.load(open(f'{PRIV}/clinical.json')); case['clinical'] = cl['clinical']

@@ -14,7 +14,13 @@ with sync_playwright() as p:
     suf = 'phone' if phone else 'desktop'
     if phone: pg.click('#mnClinic')
     else: pg.click('#btnClinic')
-    pg.wait_for_timeout(1500); pg.screenshot(path=f'{OUT}5_clinicos_laboratorio_{suf}.png')
-    pg.click('#tab-clinic [data-kid] >> nth=-1' if False else '#tab-clinic button.btn.sm'); pg.wait_for_timeout(2500); pg.screenshot(path=f'{OUT}5b_clinicos_riñones_laboratorio_3d_{suf}.png')
-    pg.evaluate("document.querySelector('#left').scrollTo?.(0,0); document.querySelector('#tab-clinic').scrollTop=900"); pg.wait_for_timeout(500); pg.screenshot(path=f'{OUT}5c_clinicos_scroll_{suf}.png')
+    pg.wait_for_timeout(1500); pg.screenshot(path=f'{OUT}5_clinicos_fichas_{suf}.png')
+    pg.click('#tab-clinic [data-kid]'); pg.wait_for_timeout(2500); pg.screenshot(path=f'{OUT}5b_clinicos_riñones_laboratorio_3d_{suf}.png')
+    pg.evaluate("document.querySelector('#tab-clinic').scrollTop=620"); pg.wait_for_timeout(500); pg.screenshot(path=f'{OUT}5c_clinicos_fichas_lab_{suf}.png')
+    pg.evaluate("const d=document.querySelectorAll('#tab-clinic details.full')[1]; d.open=true; d.scrollIntoView()"); pg.wait_for_timeout(500); pg.screenshot(path=f'{OUT}5d_clinicos_documento_md_{suf}.png')
+    if not phone:
+        with pg.expect_download() as dl: pg.click('#tab-clinic [data-dl="lab-ego"]')
+        d = dl.value; d.save_as('/tmp/dl.md'); print('descarga:', d.suggested_filename, os.path.getsize('/tmp/dl.md'), 'bytes')
+        pg.evaluate("window.print=()=>{}"); pg.click('#tab-clinic [data-print]'); pg.wait_for_timeout(800); pg.emulate_media(media='print')
+        pg.pdf(path='/workspace/ar-medico/previews/real_6_fichas_imprimir_desktop.pdf', format='A4', print_background=True); print('pdf ok')
     print('errores:', errs or 'ninguno')
