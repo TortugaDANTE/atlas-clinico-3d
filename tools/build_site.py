@@ -5,6 +5,8 @@ se normaliza: mayúsculas, sin acentos, espacios colapsados). Capas: sitio (todo
 Entradas: /workspace/_private_ar_medico/{case.json,model.glb,volume.bin.gz} (fuera del repo) + data/ y assets/ de la demo.
 Salida  : vault/{index.json,k.bin,d.bin,g.bin,ga.bin,ck.bin,c.bin,m.bin,v.bin}"""
 import os, sys, json, hashlib, secrets, unicodedata, re
+import trimesh
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PRIV = '/workspace/_private_ar_medico'; OUT = os.environ.get('VAULT_OUT') or f'{ROOT}/vault'; ITER = 1_000_000
 pw = os.environ.get('AR_MEDICO_PASSWORD'); cpw = os.environ.get('CASE_PASSWORD')
@@ -50,6 +52,13 @@ if os.path.exists(f'{PRIV}/clinical.json'):
     for d_ in case['clinical']['documents']:
         for im in d_.get('images', []):
             n_img += 1; name = f'i{n_img}.bin'; CASE_FILES.add(name); case['assets'][im['file']] = name; IMGS[name] = open(im.pop('src'), 'rb').read()
+# extensión clínica privada del urólogo (revisión por estados; H6 descartada): solo entra por este build cifrado
+import apply_extension as _ax
+_bones = trimesh.load('/workspace/tomo/modelo3d/huesos.stl') if os.path.exists('/workspace/tomo/modelo3d/huesos.stl') else None
+def _vox2app(z, r, c):
+    SPX = 0.86706640625; cx = float((_bones.bounds[0][0] + _bones.bounds[1][0]) / 2); cy = float((_bones.bounds[0][1] + _bones.bounds[1][1]) / 2)
+    return [round(c * SPX - cx, 2), round(z - 275.0, 2), round(-r * SPX - cy, 2)]
+EXT_REPORT = _ax.apply(case, _vox2app if _bones is not None else None); print('extensión clínica:', {k: v for k, v in EXT_REPORT.items()})
 # anatomía completa aproximada (tools/build_anatomy.py): un GLB comprimido por sistema, cifrado dentro del caso (ambas capas)
 AN = f'{PRIV}/anatomy/anatomy.json'
 if os.path.exists(AN):
@@ -72,6 +81,10 @@ if os.path.exists(AN):
         for o in case['model']['organs']:
             if o['id'] in byorg: o['reading'] = byorg[o['id']]
         case['reading_unmapped'] = [slim(e) for e in items if not any(c in {o['id'] for o in case['model']['organs']} for c in e['capas'])]
+        FR = {'H1': 'Cálculo renal derecho #1', 'H2': 'Cálculo renal derecho #2', 'H3': 'Cálculo renal derecho #3', 'H4': 'Cálculo renal izquierdo', 'H5': 'Mesenterio', 'H6': 'Pared abdominal – punta de costilla', 'H7': 'Vesícula biliar', 'H8': 'Calcificación cardiaca', 'H9': 'Foco cálcico'}
+        for f_ in case['findings']:   # cada hallazgo enlaza a su lectura órgano por órgano (misma fuente: urólogo, IA)
+            pre = FR.get(f_['id']); rr = [slim(e) for e in items if pre and e['organo'].startswith(pre)]
+            if rr: f_['reading'] = rr
         case['organ_notes'] = [{'organ': (e['capas'] or [''])[0], 'label': e['organo'], 'status': 'sin_hallazgos', 'text': (e.get('nota') or '')[:230] + ('…' if len(e.get('nota') or '') > 230 else '')} for e in items if e['estado'] in ('normal', 'variante')]
     case['anatomy'] = {'segmentation': f'TotalSegmentator (modelo total, {RES})', 'structures': len(an['organs']), 'checks': an.get('checks'), 'fat_ml': an.get('fat_ml')}
 for nm, data in IMGS.items(): enc(nm, data)

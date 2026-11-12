@@ -60,7 +60,12 @@ function renderLayers() {
         ${o.shell ? '<span style="width:26px"></span>' : `<button class="mini ${iso ? 'on' : ''}" data-iso="${o.id}" title="Aislar órgano">⌖</button>`}</div>`;
     }
   }
-  if (caseData?.reading_unmapped?.length) h += `<h3 class="sec">Otras estructuras leídas (sin capa 3D)</h3>` + caseData.reading_unmapped.map((r, i) => `<div class="lrow"><span class="dotst" style="--c:${STL[r.estado][1]}"></span><span class="nm" data-uinfo="${i}">${esc(r.organo)}</span></div>`).join('');
+  if (caseData?.reading_unmapped?.length) {   // lecturas sin estructura que dibujar: se separan por motivo
+    const U = caseData.reading_unmapped.map((r, i) => ({ r, i })), row = ({ r, i }) => `<div class="lrow"><span class="dotst" style="--c:${STL[r.estado][1]}"></span><span class="nm" data-uinfo="${i}">${esc(r.organo)}</span></div>`;
+    const ne = U.filter(x => x.r.estado === 'no_evaluable'), ok = U.filter(x => x.r.estado !== 'no_evaluable');
+    if (ne.length) h += `<h3 class="sec">No evaluable en esta TC</h3><div class="fine">El campo del estudio o la técnica sin contraste no permiten valorarlo; no hay malla.</div>` + ne.map(row).join('');
+    if (ok.length) h += `<h3 class="sec">Revisado: sin hallazgo (no hay estructura que dibujar)</h3><div class="fine">Lectura del urólogo sobre cortes; ninguna segmentación real de la TC lo cubre, así que no se dibuja ni se aproxima.</div>` + ok.map(row).join('');
+  }
   foldInit = true; el.innerHTML = h;
   for (const c of el.querySelectorAll('[data-part]')) c.indeterminate = true;
 }
@@ -115,7 +120,7 @@ function renderFindings() {
     h += `<div class="fcard ${sel ? 'sel' : ''} ${st || ''}" data-f="${f.id}"><h4>${f.id} · ${esc(f.title)}${editor.isEdited(f.id) ? '<span class="eb">editado</span>' : ''}</h4><div class="loc">${esc(f.location)}</div>
       <div class="m">${sizeText(f.size_mm, f.size_text)}<i>·</i>${huText(f)}</div>${badge(f)}${f.priority ? ' <span class="badge prio">PRIORIDAD</span>' : ''}
       ${findingReviewHtml(f, { selected: true, esc })}
-      ${sel ? `<div class="nt">${esc(f.note)}</div>${f.user_note ? `<div class="unote"><b>Nota del médico:</b> ${esc(f.user_note)}</div>` : ''}<div class="act"><button class="btn sm" data-fiso="${f.id}">Aislar órgano</button><button class="btn sm" data-fslice="${f.id}">Ver corte</button><button class="btn sm" data-fedit="${f.id}">✎ Editar</button><button class="btn sm" data-fhist="${f.id}">🕘 Historial</button></div>` : ''}</div>`;
+      ${sel ? `<div class="nt">${esc(f.note)}</div>${f.user_note ? `<div class="unote"><b>Nota del médico:</b> ${esc(f.user_note)}</div>` : ''}<div class="act"><button class="btn sm" data-fiso="${f.id}">Aislar órgano</button>${(caseData.findings || []).find(x => x.id === f.id)?.reading?.length ? `<button class="btn sm" data-freading="${f.id}">Lectura del urólogo</button>` : ''}<button class="btn sm" data-fslice="${f.id}">Ver corte</button><button class="btn sm" data-fedit="${f.id}">✎ Editar</button><button class="btn sm" data-fhist="${f.id}">🕘 Historial</button></div>` : ''}</div>`;
   }
   h += '<h3 class="sec">Órganos sin hallazgos</h3>';
   for (const n of caseData.organ_notes || []) { const o = viewer.organs.get(n.organ); h += `<div class="note ok"><b>${esc(n.label || o?.label || n.organ)}</b> — ${esc(n.text)}</div>`; }
@@ -131,6 +136,7 @@ $('#tab-findings').addEventListener('click', e => {
   if (e.target.closest('[data-rev]')) return; // lo maneja js/review.js (Confirmar / Descartar / …)
   const t = e.target.closest('[data-fedit],[data-fhist],[data-ex],[data-im],[data-clr]');
   if (t) { if (t.dataset.fedit) editor.edit(t.dataset.fedit); else if (t.dataset.fhist) editor.history(t.dataset.fhist); else if (t.dataset.ex) editor.exportBackup(); else if (t.dataset.im) $('#impFile').click(); else if (t.dataset.clr) editor.clearAll(); return; }
+  const fr = e.target.closest('[data-freading]'); if (fr) { const f = caseData.findings.find(x => x.id === fr.dataset.freading); showReading(f.reading, f.title, null); return; }
   const b = e.target.closest('[data-fiso]'); if (b) { const f = viewer.findings.find(x => x.id === b.dataset.fiso); viewer.isolate(f.host.id); viewer.flyToOrgan(f.host.id); return; }
   const s = e.target.closest('[data-fslice]'); if (s) { openSliceFor(s.dataset.fslice); return; }
   const c = e.target.closest('[data-f]'); if (c) focusFinding(c.dataset.f);
@@ -375,7 +381,7 @@ function wipeAll() {
   document.body.classList.add('gated'); $('#gate').hidden = false; $('#btnLogout').hidden = true;
 }
 function logout(reason) { wipeAll(); history.replaceState(reason ? { bye: reason } : null, '', location.pathname); location.reload(); }
-window.__atlas = { wipe: wipeAll };  // útil para pruebas locales
+window.__atlas = { wipe: wipeAll, caseData: () => caseData };  // útil para pruebas locales
 addEventListener('pagehide', e => { if (e.persisted) wipeAll(); });   // al salir a caché «atrás/adelante» no se conserva nada
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 

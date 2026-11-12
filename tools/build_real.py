@@ -110,8 +110,12 @@ _SL = '/workspace/_private_ar_medico/anatomy/spine_levels.json'
 spine_levels = json.load(open(_SL)) if os.path.exists(_SL) else [dict(label=n_, z_slice=zc, hu_trabecular=hu_, position_mm=[round(p, 2) for p in spine_pos(zc)]) for n_, zc, hu_ in SPINE]
 
 # foco cálcico peripancreático/duodenal (lectura del urólogo, 402/256/235): esfera de ~3 mm sobre el voxel (356 UH)
-_ic = trimesh.creation.icosphere(subdivisions=2, radius=1.6); _ic.apply_translation(vox2app(402, 256, 235)); meshes['calcificacion_pancreatica'] = _ic
-assert int(np.asarray(v[401:404, 255:258, 234:237]).max()) == 356
+# malla = vóxeles reales de la TC (>200 UH) del componente que contiene el máximo (356 UH); nada de esferas ni formas aproximadas
+pz0, pr0, pc0 = 392, 246, 224; psub = np.asarray(v[pz0:414, pr0:268, pc0:246]).astype(np.float32); plab, pn = ndi.label(psub > 200, structure=np.ones((3, 3, 3)))
+_mx = np.unravel_index(np.argmax(np.where(np.abs(np.indices(psub.shape)[0] - (402 - pz0)) + np.abs(np.indices(psub.shape)[1] - (256 - pr0)) + np.abs(np.indices(psub.shape)[2] - (235 - pc0)) <= 4, psub, -1e9)), psub.shape)
+assert psub[_mx] == 356 and plab[_mx] > 0
+meshes['calcificacion_pancreatica'] = mask_mesh(plab == plab[_mx], pz0, pr0, pc0, smooth=0.6, level=0.3)
+H9_VOX = int((plab == plab[_mx]).sum())
 
 # --- hallazgos: posiciones a partir de los índices reportados (verificadas contra el volumen) ---
 def peaks(mask, a, b, thr=300):

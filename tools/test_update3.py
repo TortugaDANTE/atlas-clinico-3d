@@ -43,11 +43,38 @@ with sync_playwright() as p:
     # volver al ejemplo y otra vez al real sin pedir claves
     pg.click('#btnLock'); pg.wait_for_function("window.__case==='d.bin'", timeout=60000); pg.click('#btnLock'); pg.wait_for_function("window.__case==='c.bin'", timeout=120000); pg.wait_for_timeout(800)
     check(pg.evaluate('document.getElementById("gate").hidden'), '1h. ejemplo <-> real en la misma sesión sin recargar ni pedir claves')
+    # ======== 6. multiusuario: usuario + contraseña (envolturas por usuario) ========
+    XU = json.load(open('/workspace/_private_ar_medico/extra_users.json')); XUSER, XPW = next(iter(XU.items()))
+    idxj = json.loads(open('/workspace/_vault_test/index.json').read()); raw = open('/workspace/_vault_test/index.json').read()
+    check(idxj['v'] == 3 and len(idxj['users']) == 1 + len(XU) and XUSER.lower() not in raw.lower() and XPW not in raw and 'DANTE' not in raw, f"6a. index.json público: {len(idxj['users'])} envolturas (solo sal+cifrado), sin nombres de usuario ni contraseñas")
+    def attempt(user, pw, expect_ok, label):
+        c2 = new_ctx(b); q = c2.new_page(); q.goto(B); q.wait_for_selector('#gatePw'); vis = q.locator('#gateUser').is_visible()
+        if user: q.fill('#gateUser', user)
+        q.fill('#gatePw', pw); q.press('#gatePw', 'Enter')
+        if expect_ok:
+            q.wait_for_function('window.__ready===true', timeout=120000); ok_ = q.evaluate('window.__case') == 'd.bin'
+        else:
+            q.wait_for_selector('#gateMsg.err', timeout=120000); ok_ = 'incorrecta' in q.inner_text('#gateMsg') and not q.evaluate('window.__ready')
+        check(ok_ and vis, label); 
+        if expect_ok and label.startswith('6b'):
+            q.screenshot(path=f'{P}real_6_login_usuario_{suf}.png')
+        c2.close()
+    attempt(XUSER, XPW, True, f'6b. usuario adicional + su contraseña abre el sitio')
+    attempt(XUSER.lower(), XPW, True, '6c. el usuario no distingue mayúsculas')
+    attempt('', PW, True, '6d. usuario vacío + contraseña de Dante (compatibilidad) abre el sitio')
+    attempt('DANTE', PW, True, '6e. DANTE + su contraseña abre el sitio')
+    attempt(XUSER, PW, False, '6f. usuario adicional + contraseña de Dante -> rechazado')
+    attempt('', XPW, False, '6g. usuario vacío (DANTE) + contraseña del otro usuario -> rechazado')
+    attempt('NOEXISTE', PW, False, '6h. usuario inexistente + contraseña de Dante -> rechazado')
+    attempt(XUSER, XPW + 'x', False, '6i. contraseña equivocada -> rechazada')
+    c3 = new_ctx(b); q = c3.new_page(); q.goto(B); q.wait_for_selector('#gatePw'); q.fill('#gateUser', XUSER); q.fill('#gatePw', XPW); q.press('#gatePw', 'Enter'); q.wait_for_function('window.__ready===true', timeout=120000)
+    q.click('#btnLock'); q.wait_for_selector('#gateTitle:has-text("Caso protegido")'); check(not q.locator('#gateUser').is_visible(), '6j. la pantalla del caso no pide usuario'); q.fill('#gatePw', CPW); q.press('#gatePw', 'Enter'); q.wait_for_function("window.__case==='c.bin'", timeout=120000)
+    check(q.evaluate('viewer.organs.size') >= 60, '6k. el usuario adicional, con la contraseña del caso, abre el caso real'); c3.close()
     # ======== 5. anatomía completa + lectura por órgano + correcciones del urólogo ========
     n_auto = pg.evaluate("[...viewer.organs.values()].filter(o=>o.def.auto).length"); n_read = pg.evaluate("[...viewer.organs.values()].filter(o=>o.def.reading).length")
     fids = pg.evaluate("viewer.findings.map(f=>f.id)")
     check(n_auto >= 50 and n_read >= 40, f'5a. capas automáticas={n_auto}, capas con ficha de lectura={n_read}, total organos={pg.evaluate("viewer.organs.size")}')
-    check('H6' not in fids and 'H9' in fids and 'calcificacion_pared' not in pg.evaluate("[...viewer.organs.keys()]"), f'5b. H6 (pared) eliminado, H9 añadido -> hallazgos {fids}')
+    check('H9' in fids and 'calcificacion_pared' not in pg.evaluate("[...viewer.organs.keys()]") and pg.evaluate("viewer.findings.find(f=>f.id==='H6')?.review?.status") == 'descartada', f'5b. sin malla de calcificación de pared; H6 solo como hallazgo descartado; H9 añadido -> hallazgos {fids}')
     h8 = pg.evaluate("viewer.findings.find(f=>f.id==='H8')"); h8t = pg.evaluate("viewer.findings.find(f=>f.id==='H8').size_text+' | '+viewer.findings.find(f=>f.id==='H8').note")
     check('33 mm' in h8t and 'coronaria distal' in h8t, '5c. calcificación cardíaca ≈33 mm, favorece coronaria distal')
     h3 = pg.evaluate("viewer.findings.find(f=>f.id==='H3').note"); check('dos litos distintos' in h3, '5d. litos #2/#3: probablemente dos distintos')
@@ -58,6 +85,16 @@ with sync_playwright() as p:
     info = pg.locator('[data-info="higado"]'); check(info.count() == 1, '5e. órgano con botón ⓘ (hígado)')
     info.click(); pg.wait_for_selector('.rcard'); check(pg.locator('.rcard .sbadge').count() >= 1 and 'Hígado' in pg.inner_text('#modalBody'), '5f. ficha del órgano con estado coloreado')
     pg.screenshot(path=f'{P}real_9_ficha_organo_{suf}.png'); pg.keyboard.press('Escape'); pg.evaluate("document.getElementById('modal').hidden=true")
+    # revisión clínica (rama ia-medica) sobre el caso real + enlace hallazgo -> lectura
+    st_ = pg.evaluate("Object.fromEntries(viewer.findings.map(f=>[f.id,f.review?.status||null]))")
+    check(st_.get('H6') == 'descartada' and st_.get('H8') == 'propuesta' and len(st_) == 9, f'7a. revisión: H6 descartada con nota, H8 y demás propuesta -> {st_}')
+    h6n = pg.evaluate("viewer.findings.find(f=>f.id==='H6').review.nota || ''"); check('costilla' in h6n.lower(), '7b. H6 descartada con nota: punta de la costilla flotante (no calcificación)')
+    open_tab(pg, 'findings'); pg.wait_for_timeout(500); pg.evaluate("document.querySelector('[data-f=H8]')?.click()"); pg.wait_for_timeout(500)
+    check(pg.locator('[data-freading="H8"]').count() == 1, '7c. el hallazgo H8 enlaza a su lectura del urólogo'); pg.screenshot(path=f'{P}real_7_revision_{suf}.png')
+    pg.locator('[data-freading="H8"]').click(); pg.wait_for_selector('.rcard'); check('Calcificación cardiaca' in pg.inner_text('#modalBody'), '7d. ficha de lectura abierta desde el hallazgo'); pg.evaluate("document.getElementById('modal').hidden=true")
+    ru = pg.evaluate("window.__atlas.caseData().reading_unmapped.map(r=>r.estado)"); check(all(x in ('normal', 'no_evaluable', 'variante') for x in ru) and len(ru) <= 20, f'7e. lecturas sin capa 3D: {len(ru)} (solo las sin estructura real)')
+    open_tab(pg, 'layers'); pg.wait_for_timeout(400)
+    check('no evaluable en esta tc' in pg.inner_text('#tab-layers').lower() and 'revisado: sin hallazgo' in pg.inner_text('#tab-layers').lower(), '7f. Capas: secciones «No evaluable en esta TC» y «Revisado: sin hallazgo»')
     ANAT = "for (const s of ['digestivo','urinario','vascular','cardiaco','respiratorio','muscular','nervioso','oseo']) viewer.setSystemVisible(s,true); viewer.setOrganVisible('huesos',false); for (const id of ['grasa_subcutanea','grasa_visceral','piel']) viewer.setOrganVisible(id,false); viewer.showTour?.(); viewer.resetView()"
     pg.evaluate(ANAT); pg.wait_for_timeout(2500); pg.screenshot(path=f'{P}real_9_anatomia_completa_{suf}.png')
     pg.evaluate("viewer.setMode('holo')"); pg.wait_for_timeout(1500); pg.screenshot(path=f'{P}real_9_anatomia_holografica_{suf}.png'); pg.evaluate("viewer.setMode('real')")
