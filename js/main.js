@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Viewer } from './viewer.js';
-import { SliceView, AX } from './slice.js';
+import { SliceView, AX, configureSlices } from './slice.js';
 import { VolumeSliceView } from './volslice.js';
 import { unlock } from './unlock.js';
 import { startSession, stopSession } from './session.js';
@@ -149,6 +149,7 @@ function renderCase() {
   <h3 class="sec">Resumen general</h3><div class="note">${esc(c.general_summary)}</div>
   <h3 class="sec">Origen de cada dato</h3><div class="note"><span class="badge reporte">REPORTE</span> viene de un informe radiológico firmado.<br><span class="badge ia">INTERPRETACIÓN IA</span> es una lectura automática de las imágenes, aún sin validación médica. El juicio clínico vive en el estado de revisión (propuesta, pendiente, confirmada, descartada o modificada), no en la fuente.</div>
   <h3 class="sec">Aviso</h3><div class="note">${esc(c.disclaimer || TEXTS.disclaimer)}</div>
+  ${caseData.credits?.model ? `<h3 class="sec">Modelo 3D</h3><div class="note">${esc(caseData.credits.model)}</div>` : ''}
   <h3 class="sec">Notas del médico (solo en este navegador)</h3><div class="note" style="white-space:pre-wrap">${editor.userNote('__case') ? esc(editor.userNote('__case')) : '<span class="fine">Sin notas.</span>'}</div><div class="etools"><button class="btn sm" data-cedit="1">✎ Editar notas</button><button class="btn sm" data-chist="1">🕘 Historial</button></div>`;
 }
 
@@ -390,12 +391,18 @@ async function showCase(entry) {
   if (caseData) teardown();
   REAL = entry === 'c.bin'; buildTour();
   const opened = await vault.openCase(entry); caseData = normalizeCaseReviews(opened.caseData); caseData.__iaRules = evaluateRules(caseData); const fb = opened.fetchBuf;
+  configureSlices(caseData.model?.slice || null);
   await viewer.loadCase(caseData, '', fb); updateInsets(); viewer.initView();
   const rt = document.querySelector('#right .tag'), rf = document.querySelector('#right .fine');
   if (caseData.volume) {
     const buf = await fb(caseData.volume.file); slice = new VolumeSliceView($('#sliceCanvas'), viewer, new Uint8Array(buf), caseData.volume);
     rt.textContent = 'estudio real'; rf.textContent = 'Cortes originales del estudio (submuestreados 2×), sincronizados con el modelo 3D.';
-  } else { slice = new SliceView($('#sliceCanvas'), viewer); rt.textContent = 'sintético'; rf.textContent = 'Corte calculado del modelo de ejemplo. Con un caso real, aquí se muestra la serie original del estudio junto al 3D.'; }
+  } else {
+    slice = new SliceView($('#sliceCanvas'), viewer);
+    slice.center = [0, 0, 0];
+    slice.planeSize = p => { const A = AX[p]; return [A.u[1] - A.u[0], A.v[1] - A.v[0]]; };
+    rt.textContent = 'sintético'; rf.textContent = 'Corte calculado del modelo de ejemplo. Con un caso real, aquí se muestra la serie original del estudio junto al 3D.';
+  }
   window.slice = slice;
   $('#caseChipText').textContent = `${caseData.case.title} · ${caseData.case.subtitle}`;
   $('.hero-k').textContent = REAL ? 'CASO REAL · CONFIDENCIAL' : 'CASO CLÍNICO DE EJEMPLO';
