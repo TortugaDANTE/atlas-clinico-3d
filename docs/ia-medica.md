@@ -28,7 +28,8 @@ Restricciones que se respetan:
 | TorchXRayVision DenseNet121 | `tools/ia/xray.py` | **Gancho ejecutable**: corre si hay ONNX local o `torch+torchxrayvision`. No hay `.onnx` oficial; se puede exportar con el mismo módulo. En este box aún no están los pesos. |
 | Tesseract.js + PDF.js, Bio_ClinicalBERT (transformers.js), ECG-FM | `js/ai-hooks.js`, `tools/ia/stubs.py` | **Gancho / stub** claro, sin inferencia |
 | Plataforma ONNX Runtime Web + transformers.js | catalogada en `js/ai-hooks.js` (`MODEL_CATALOG`) | Lista para cuando se enchufen 3–6 |
-| Modelos solo GPU (MedGemma, Merlin, MedSAM2, CT-FM, etc.) | sección 5 más abajo | **Fuera de alcance**; no se registran como ejecutables |
+| Modelos solo GPU (Merlin, MedSAM2, CT-FM, etc.) | sección 5 más abajo | **Fuera de alcance**; no se registran como ejecutables |
+| Informe por paciente MedGemma 4B-it (GGUF Q4_K_M + mmproj, CPU, labs + cortes 2D) | `tools/ia/report_medgemma.py`, `docs/medgemma.md` | **Hecho** (local, propuesta, sin chat, sin APIs externas) |
 
 La UI usa tal cual (o con un ajuste menor de estilo) los textos de la sección 6.4 de urologo: descargo, «Propuesta de IA — pendiente de su confirmación.», «Confianza de la IA: media. Esto no es un diagnóstico.», botones **Confirmar · Descartar · Modificar · Dejar pendiente**, toasts al confirmar/modificar, nota obligatoria al descartar, pie de laboratorios OCR y el banner de urgencia (no se oculta solo).
 
@@ -128,3 +129,8 @@ Se tomaron `js/review.js` y `js/ai-hooks.js` de esa rama y se **extendieron** (d
 - Nada de datos reales en claro en este repo. `data/case-ejemplo.json` es sintético.
 - La extensión clínica del caso real permanece en `/workspace/tomo/app_ia/` (fuera de git).
 - El pipeline de pruebas usa fixtures en `tools/ia/fixtures/` (laboratorios y volúmenes inventados, una imagen sintética tipo CXR).
+
+## Informe por paciente (MedGemma 4B)
+
+El adaptador local `medgemma-4b-it-informe` (`tools/ia/report_medgemma.py`) redacta **un informe preliminar por caso** a partir de laboratorios y cortes 2D (no chat, no volumen 3D, no envío a APIs). Licencia HAI-DEF; detalle en `docs/medgemma.md`. Si se incorpora al expediente, la ficha viaja solo en el caso real cifrado (`c.bin`), con estado `propuesta` y botones de revisión médica. Un informe solo se incluye si cada afirmación conservada es trazable a un laboratorio o a una medición/corte del caso.
+
