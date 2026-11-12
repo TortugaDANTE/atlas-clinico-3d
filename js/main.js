@@ -8,6 +8,10 @@ import { Editor } from './edit.js';
 import { ARController } from './ar.js';
 import { renderClinical, createLabChips, createSpineLabels, revokeImages } from './clinical.js';
 import { SRC, sizeText, huText } from './cards.js';
+import { TEXTS, findingReviewHtml, countsHtml, bindReviewClicks, markModified, applyReviewVisuals, normalizeCaseReviews, defaultReviewStatus } from './review.js';
+import { evaluateRules, renderAlerts, renderRuleActions } from './ia-rules.js';
+import { registerBuiltinAdapters } from './ai-hooks.js';
+registerBuiltinAdapters();
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -101,10 +105,16 @@ function showReading(list, title, oid) {
 // ---------- Hallazgos / Caso ----------
 function renderFindings() {
   const el = $('#tab-findings'); let h = `<div class="etools"><button class="btn sm" data-ex="1">⬇ Exportar respaldo</button><button class="btn sm" data-im="1">⬆ Importar respaldo</button><button class="btn sm ghost" data-clr="1">Borrar historial</button><input type="file" id="impFile" accept=".json,application/json" hidden></div><p class="fine">Selecciona un hallazgo para editarlo o ver su historial. Los cambios se guardan cifrados solo en este navegador; nunca se publican.</p>`;
+  h += `<div class="ia-disclaimer">${esc(TEXTS.disclaimer)}</div>`;
+  const ev = caseData.__iaRules || evaluateRules(caseData);
+  h += renderAlerts(ev, esc);
+  h += countsHtml(viewer.findings, esc);
   for (const f of viewer.findings) {
     const sel = viewer.selected === f.id;
-    h += `<div class="fcard ${sel ? 'sel' : ''}" data-f="${f.id}"><h4>${f.id} · ${esc(f.title)}${editor.isEdited(f.id) ? '<span class="eb">editado</span>' : ''}</h4><div class="loc">${esc(f.location)}</div>
+    const st = defaultReviewStatus(f);
+    h += `<div class="fcard ${sel ? 'sel' : ''} ${st || ''}" data-f="${f.id}"><h4>${f.id} · ${esc(f.title)}${editor.isEdited(f.id) ? '<span class="eb">editado</span>' : ''}</h4><div class="loc">${esc(f.location)}</div>
       <div class="m">${sizeText(f.size_mm, f.size_text)}<i>·</i>${huText(f)}</div>${badge(f)}${f.priority ? ' <span class="badge prio">PRIORIDAD</span>' : ''}
+      ${findingReviewHtml(f, { selected: true, esc })}
       ${sel ? `<div class="nt">${esc(f.note)}</div>${f.user_note ? `<div class="unote"><b>Nota del médico:</b> ${esc(f.user_note)}</div>` : ''}<div class="act"><button class="btn sm" data-fiso="${f.id}">Aislar órgano</button><button class="btn sm" data-fslice="${f.id}">Ver corte</button><button class="btn sm" data-fedit="${f.id}">✎ Editar</button><button class="btn sm" data-fhist="${f.id}">🕘 Historial</button></div>` : ''}</div>`;
   }
   h += '<h3 class="sec">Órganos sin hallazgos</h3>';
@@ -112,10 +122,13 @@ function renderFindings() {
   h += '<h3 class="sec">Puntos a revisar por el médico tratante</h3><ul class="rv">';
   for (const p of (caseData.review_points || []).filter(p => p.scope !== 'clinical')) h += `<li>${esc(p.text)} ${badge({ srcKey: /ia/i.test(p.source) ? 'ia' : 'reporte' })}</li>`;
   h += '</ul>';
+  h += renderRuleActions(ev, esc);
   if (caseData.limitations?.length) { h += '<h3 class="sec">Limitaciones</h3><ul class="rv">' + caseData.limitations.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>'; }
   el.innerHTML = h; $('#fCount').textContent = viewer.findings.length;
+  applyReviewVisuals(viewer);
 }
 $('#tab-findings').addEventListener('click', e => {
+  if (e.target.closest('[data-rev]')) return; // lo maneja js/review.js (Confirmar / Descartar / …)
   const t = e.target.closest('[data-fedit],[data-fhist],[data-ex],[data-im],[data-clr]');
   if (t) { if (t.dataset.fedit) editor.edit(t.dataset.fedit); else if (t.dataset.fhist) editor.history(t.dataset.fhist); else if (t.dataset.ex) editor.exportBackup(); else if (t.dataset.im) $('#impFile').click(); else if (t.dataset.clr) editor.clearAll(); return; }
   const b = e.target.closest('[data-fiso]'); if (b) { const f = viewer.findings.find(x => x.id === b.dataset.fiso); viewer.isolate(f.host.id); viewer.flyToOrgan(f.host.id); return; }
@@ -128,8 +141,8 @@ function renderCase() {
   const c = caseData.case;
   $('#tab-case').innerHTML = `<div class="kv"><span>Caso</span><b>${esc(c.title)} · ${esc(c.id)}</b><span>Paciente</span><div>${esc(c.patient)}</div><span>Estudio</span><div>${esc(c.study)}</div><span>Equipo</span><div>${esc(c.equipment)}</div><span>Institución</span><div>${esc(c.institution)}</div><span>Fecha</span><div>${esc(c.date)}</div>${c.series ? `<span>Series</span><div>${esc(c.series)}</div>` : ''}</div>${(caseData.metrics || []).length ? '<h3 class="sec">Mediciones</h3>' + caseData.metrics.map(m => `<div class="note"><b>${esc(m.label)}:</b> ${esc(m.value)}<br><span class="fine">${esc(m.note || '')}</span></div>`).join('') : ''}
   <h3 class="sec">Resumen general</h3><div class="note">${esc(c.general_summary)}</div>
-  <h3 class="sec">Origen de cada dato</h3><div class="note"><span class="badge reporte">REPORTE</span> viene de un informe radiológico firmado.<br><span class="badge ia">INTERPRETACIÓN IA</span> es una lectura automática de las imágenes, aún sin validación médica.</div>
-  <h3 class="sec">Aviso</h3><div class="note">${esc(c.disclaimer)}</div>
+  <h3 class="sec">Origen de cada dato</h3><div class="note"><span class="badge reporte">REPORTE</span> viene de un informe radiológico firmado.<br><span class="badge ia">INTERPRETACIÓN IA</span> es una lectura automática de las imágenes, aún sin validación médica. El juicio clínico vive en el estado de revisión (propuesta, pendiente, confirmada, descartada o modificada), no en la fuente.</div>
+  <h3 class="sec">Aviso</h3><div class="note">${esc(c.disclaimer || TEXTS.disclaimer)}</div>
   <h3 class="sec">Notas del médico (solo en este navegador)</h3><div class="note" style="white-space:pre-wrap">${editor.userNote('__case') ? esc(editor.userNote('__case')) : '<span class="fine">Sin notas.</span>'}</div><div class="etools"><button class="btn sm" data-cedit="1">✎ Editar notas</button><button class="btn sm" data-chist="1">🕘 Historial</button></div>`;
 }
 
@@ -370,7 +383,7 @@ async function showCase(entry) {
   toast('Cargando…', 120000);
   if (caseData) teardown();
   REAL = entry === 'c.bin'; buildTour();
-  const opened = await vault.openCase(entry); caseData = opened.caseData; const fb = opened.fetchBuf;
+  const opened = await vault.openCase(entry); caseData = normalizeCaseReviews(opened.caseData); caseData.__iaRules = evaluateRules(caseData); const fb = opened.fetchBuf;
   await viewer.loadCase(caseData, '', fb); updateInsets(); viewer.initView();
   const rt = document.querySelector('#right .tag'), rf = document.querySelector('#right .fine');
   if (caseData.volume) {
@@ -388,6 +401,21 @@ async function showCase(entry) {
   if (caseData.clinical?.documents?.length) { renderClinical($('#tab-clinic'), caseData, fb); labChips = createLabChips(viewer, caseData); spineGrp = createSpineLabels(viewer, caseData); $$('#tabClinic,#mnClinic,#btnClinic').forEach(b => b.hidden = false); }
   syncSlice(viewer.findings[0].id, false);
   try { await editor.attach(entry, vault.localKey(entry)); } catch (e) { console.error(e); toast('No se pudo abrir el historial local: ' + e.message); }
+  bindReviewClicks($('#tab-findings'), {
+    editor, modal, toast, esc,
+    onModify: fid => {
+      const f = viewer.findings.find(x => x.id === fid);
+      const original = f ? [f.title, f.location, f.note].filter(Boolean).join(' · ') : '';
+      editor.afterCommit = async (id, kind) => {
+        if (id !== fid || kind !== 'edicion') return;
+        editor.afterCommit = null;
+        await markModified(editor, fid, { original });
+        toast(TEXTS.alModificar, 5000);
+      };
+      editor.edit(fid);
+    },
+  });
+  applyReviewVisuals(viewer);
   if (!ar) await initAR();
   document.body.classList.add('ready'); window.__ready = true; window.__case = entry;
   if (params.has('nohero') || entry !== 'd.bin' || window.__heroSeen) $('#hero').classList.add('gone'); window.__heroSeen = true;

@@ -1,0 +1,9 @@
+{
+  "segmentation": "TotalSegmentator (fixture de ejemplo, no es una corrida real)",
+  "organs": [
+    {"id": "higado", "label": "Hígado", "system": "digestivo"},
+    {"id": "rinon_derecho", "label": "Riñón derecho", "system": "urinario"},
+    {"id": "rinon_izquierdo", "label": "Riñón izquierdo", "system": "urinario"},
+    {"id": "aorta", "label": "Aorta", "system": "vascular"}
+  ]
+}
