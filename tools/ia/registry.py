@@ -52,4 +52,18 @@ def register_builtins():
         'available': xray.available,
         'run': lambda path, ctx: xray.run(path, ctx),
     })
+    from . import report_medgemma
+    register({
+        'id': 'medgemma-4b-it-informe',
+        'modalities': ['REPORT', 'CT', 'LAB'],
+        'meta': {
+            'license': 'Health AI Developer Foundations (HAI-DEF)',
+            'license_url': 'https://developers.google.com/health-ai-developer-foundations/terms',
+            'runtime': 'cpu',
+            'task': 'informe preliminar por paciente (labs + cortes 2D, no chat, no volumen 3D)',
+            'model': 'MedGemma-4B-it Q4_K_M + mmproj-f16',
+        },
+        'available': report_medgemma.available,
+        'run': lambda path, ctx: report_medgemma.run(path, ctx),
+    })
     stubs.register(register)
