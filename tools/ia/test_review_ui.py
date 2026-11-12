@@ -58,10 +58,10 @@ with sync_playwright() as p:
     check('Propuesta de IA — pendiente de su confirmación.' in body, '2. etiqueta de propuesta de IA visible')
     check('Esta herramienta muestra una vista 3D' in body, '3. descargo clínico visible')
     check(pg.locator('.badge.rev.preliminar').count() >= 1, '4. insignia PRELIMINAR')
-    check(pg.locator('.badge.rev.descartada').count() >= 1, '5. insignia DESCARTADA (H7)')
+    check(pg.locator('.badge.rev.descartada').count() == 0 and pg.locator('[data-f]').count() == 2, '5. ejemplo: 2 hallazgos ficticios, ninguno descartado')
     check('Confirmar' in body and 'Descartar' in body and 'Modificar' in body and 'Dejar pendiente' in body, '6. botones Confirmar / Descartar / Modificar / Dejar pendiente')
     check('Informe preliminar' in body, '7. recuento: informe preliminar, no mezcla sin etiqueta')
-    check('punta de' in body.lower() and 'costilla' in body.lower(), '8. H7 descartada con nota de punta de costilla')
+    check('quiste hepático' in body.lower() and 'nódulo pulmonar' in body.lower() and 'ficticio' in body.lower(), '8. hallazgos de ejemplo: quiste hepático y nódulo pulmonar (ficticio)')
     pg.screenshot(path=str(PREV / 'ia_review_lista.png'))
 
     # seleccionar H1 y confirmar

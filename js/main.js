@@ -21,8 +21,8 @@ history.replaceState(null, '', location.pathname);
 let REAL = false;  // caso real abierto con el botón «Caso real» (contraseña del caso), nunca por enlace
 const SYS = { hallazgos: 'Calcificaciones', cuerpo: 'Cuerpo', oseo: 'Óseo', urinario: 'Renal / urinario', vascular: 'Vascular (aorta, cava, venas)', digestivo: 'Órganos abdominales', muscular: 'Músculo y pared', cardiaco: 'Corazón', respiratorio: 'Pulmones (bases)', nervioso: 'Médula espinal' };
 const SYS_ORDER = ['oseo', 'urinario', 'hallazgos', 'vascular', 'digestivo', 'cardiaco', 'respiratorio', 'nervioso', 'muscular', 'cuerpo'];
-const STL = { normal: ['Normal', '#40d6aa'], hallazgo: ['Hallazgo', '#ffb547'], variante: ['Variante normal', '#6aa8ff'], no_evaluable: ['No evaluable', '#9aa7b4'] };
-const worst = list => ['hallazgo', 'variante', 'no_evaluable', 'normal'].find(s => list.some(r => r.estado === s));
+const STL = { normal: ['Normal', '#40d6aa'], hallazgo: ['Hallazgo', '#ffb547'], variante: ['Variante normal', '#6aa8ff'], parcial: ['Parcialmente observado', '#e0c46a'], no_evaluable: ['No evaluable', '#9aa7b4'] };
+const worst = list => ['hallazgo', 'parcial', 'variante', 'no_evaluable', 'normal'].find(s => list.some(r => r.estado === s));
 const sbadge = k => `<span class="sbadge" style="--c:${STL[k][1]}">${STL[k][0]}</span>`;
 const fold = new Set();  // sistemas plegados en Capas (por omisión los que tienen muchas estructuras)
 let foldInit = false;
@@ -54,7 +54,7 @@ function renderLayers() {
     if (closed) continue;
     for (const o of list) {
       const holo = viewer.isHolo(o), iso = viewer.isolated === o.id;
-      h += `<div class="lrow ${iso ? 'iso' : ''}"><input type="checkbox" class="sw" data-org="${o.id}" ${o.visible ? 'checked' : ''}><span class="nm" data-name="${o.id}">${esc(o.label)}${o.def.auto ? ' <i class="ap" title="Segmentación automática, aproximada">aprox.</i>' : ''}</span>
+      h += `<div class="lrow ${iso ? 'iso' : ''}"><input type="checkbox" class="sw" data-org="${o.id}" ${o.visible ? 'checked' : ''}><span class="nm" data-name="${o.id}">${esc(o.label)}${o.def.confidence ? ` <i class="cf ${o.def.origin === 'probable' ? 'pr' : ''}" title="Origen: ${esc(o.def.origin || 'observado')} · confianza ${esc(o.def.confidence)}">${o.def.origin === 'probable' ? 'probable · ' : ''}conf. ${esc(o.def.confidence)}</i>` : ''}${o.def.auto ? ' <i class="ap" title="Segmentación automática, aproximada">aprox.</i>' : ''}</span>
         <button class="mini ${holo ? 'on' : ''}" data-holo="${o.id}" title="Holográfico para este órgano">◈</button>
         ${o.def.reading ? `<button class="mini rinfo" style="--c:${STL[worst(o.def.reading)][1]}" data-info="${o.id}" title="Lectura del órgano: ${STL[worst(o.def.reading)][0]}">ⓘ</button>` : '<span style="width:26px"></span>'}
         ${o.shell ? '<span style="width:26px"></span>' : `<button class="mini ${iso ? 'on' : ''}" data-iso="${o.id}" title="Aislar órgano">⌖</button>`}</div>`;
@@ -111,6 +111,7 @@ function showReading(list, title, oid) {
 function renderFindings() {
   const el = $('#tab-findings'); let h = `<div class="etools"><button class="btn sm" data-ex="1">⬇ Exportar respaldo</button><button class="btn sm" data-im="1">⬆ Importar respaldo</button><button class="btn sm ghost" data-clr="1">Borrar historial</button><input type="file" id="impFile" accept=".json,application/json" hidden></div><p class="fine">Selecciona un hallazgo para editarlo o ver su historial. Los cambios se guardan cifrados solo en este navegador; nunca se publican.</p>`;
   h += `<div class="ia-disclaimer">${esc(TEXTS.disclaimer)}</div>`;
+  if (caseData.safety_alert) h += `<div class="ia-alert urgente" role="alert">⚠ ${esc(caseData.safety_alert)}</div>`;
   const ev = caseData.__iaRules || evaluateRules(caseData);
   h += renderAlerts(ev, esc);
   h += countsHtml(viewer.findings, esc);
@@ -146,6 +147,7 @@ function focusFinding(id) { viewer.select(id); viewer.flyToFinding(id); syncSlic
 function renderCase() {
   const c = caseData.case;
   $('#tab-case').innerHTML = `<div class="kv"><span>Caso</span><b>${esc(c.title)} · ${esc(c.id)}</b><span>Paciente</span><div>${esc(c.patient)}</div><span>Estudio</span><div>${esc(c.study)}</div><span>Equipo</span><div>${esc(c.equipment)}</div><span>Institución</span><div>${esc(c.institution)}</div><span>Fecha</span><div>${esc(c.date)}</div>${c.series ? `<span>Series</span><div>${esc(c.series)}</div>` : ''}</div>${(caseData.metrics || []).length ? '<h3 class="sec">Mediciones</h3>' + caseData.metrics.map(m => `<div class="note"><b>${esc(m.label)}:</b> ${esc(m.value)}<br><span class="fine">${esc(m.note || '')}</span></div>`).join('') : ''}
+  ${caseData.safety_alert ? `<div class="ia-alert urgente" role="alert">⚠ ${esc(caseData.safety_alert)}</div>` : ''}
   <h3 class="sec">Resumen general</h3><div class="note">${esc(c.general_summary)}</div>
   <h3 class="sec">Origen de cada dato</h3><div class="note"><span class="badge reporte">REPORTE</span> viene de un informe radiológico firmado.<br><span class="badge ia">INTERPRETACIÓN IA</span> es una lectura automática de las imágenes, aún sin validación médica. El juicio clínico vive en el estado de revisión (propuesta, pendiente, confirmada, descartada o modificada), no en la fuente.</div>
   <h3 class="sec">Aviso</h3><div class="note">${esc(c.disclaimer || TEXTS.disclaimer)}</div>
@@ -243,13 +245,13 @@ $('#mnav').addEventListener('click', e => { const b = e.target.closest('[data-sh
 // ---------- Recorrido guiado ----------
 let CFG, DEMO;
 function buildTour() {
-CFG = REAL ? { off: ['oseo'], organ: 'rinon_derecho', fid: 'H2' } : { off: ['oseo', 'digestivo', 'muscular', 'cuerpo'], organ: 'rinon_derecho', fid: 'H2' };
+CFG = REAL ? { off: ['oseo'], organ: 'rinon_derecho', fid: 'H2' } : { off: ['oseo', 'muscular', 'cuerpo'], organ: 'higado', fid: 'H1' };
 DEMO = [
-  { n: 'TOQUE 1 DE 3', t: 'Cuerpo completo', p: REAL ? 'Estudio real: microlitiasis renal bilateral, una calcificación mesentérica, un foco peripancreático y una calcificación cardíaca (prioridad). Los marcadores señalan cada hallazgo con todo el modelo visible.' : 'Caso de ejemplo con cálculos renales bilaterales, una calcificación extrarrenal y un lipoma. Los marcadores señalan cada hallazgo aun con todos los sistemas encendidos.', btn: 'Apagar sistemas →',
+  { n: 'TOQUE 1 DE 3', t: 'Cuerpo completo', p: REAL ? 'Estudio real: microlitiasis renal bilateral, una calcificación mesentérica, un foco peripancreático y una calcificación cardíaca (prioridad). Los marcadores señalan cada hallazgo con todo el modelo visible.' : 'Caso de ejemplo FICTICIO con dos hallazgos inventados: un quiste hepático y un nódulo pulmonar. Los marcadores señalan cada hallazgo aun con todos los sistemas encendidos.', btn: 'Apagar sistemas →',
     on() { viewer.showAll(); viewer.select(null); setMode('real'); $('#explode').value = 0; viewer.setExplode(0); viewer.resetView(); } },
-  { n: 'TOQUE 2 DE 3', t: 'Apagar sistemas', p: REAL ? 'Esqueleto apagado: quedan los riñones y las calcificaciones. Cada sistema se enciende o apaga desde el panel Capas.' : 'Óseo, órganos abdominales y músculo apagados: quedan la vía urinaria y los vasos. Cada sistema se enciende o apaga desde el panel Capas.', btn: 'Llegar a la anomalía →',
+  { n: 'TOQUE 2 DE 3', t: 'Apagar sistemas', p: REAL ? 'Esqueleto apagado: quedan los riñones y las calcificaciones. Cada sistema se enciende o apaga desde el panel Capas.' : 'Óseo, músculo y piel apagados: quedan las vísceras, los vasos y los pulmones. Cada sistema se enciende o apaga desde el panel Capas.', btn: 'Llegar a la anomalía →',
     on() { for (const s of CFG.off) viewer.setSystemVisible(s, false); viewer.flyTo(new THREE.Vector3(0, REAL ? 90 : -30, -20), 620, 900); } },
-  { n: 'TOQUE 3 DE 3', t: 'Llegar a la anomalía', p: 'Riñón derecho aislado y en vista explotada. Las infografías muestran órgano, ubicación, tamaño en mm, UH y la fuente (reporte o interpretación IA). Toca una tarjeta para ampliarla.', btn: 'Terminar',
+  { n: 'TOQUE 3 DE 3', t: 'Llegar a la anomalía', p: (REAL ? 'Riñón derecho aislado' : 'Hígado aislado') + ' y en vista explotada. Las infografías muestran órgano, ubicación, tamaño en mm, UH y la fuente (reporte o interpretación IA). Toca una tarjeta para ampliarla.', btn: 'Terminar',
     on() { viewer.isolate(CFG.organ); $('#explode').value = 30; viewer.setExplode(0.3); viewer.select(CFG.fid); setTimeout(() => { viewer.flyToFinding(CFG.fid); syncSlice(CFG.fid, false); }, 700); } },
 ];
 }

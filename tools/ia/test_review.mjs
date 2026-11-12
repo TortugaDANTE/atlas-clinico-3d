@@ -29,22 +29,15 @@ test('cinco estados y textos de interfaz', () => {
   assert.ok(TEXTS.urgencia.includes('fiebre'));
 });
 
-test('ejemplo genérico: H7 descartada (punta de costilla) con nota y audit; H6 de reporte sin forzar propuesta', () => {
+test('ejemplo genérico: exactamente 2 hallazgos ficticios (quiste hepático, nódulo pulmonar), ambos propuesta', () => {
   const c = normalizeCaseReviews(ejemplo);
-  const h7 = c.findings.find(f => f.id === 'H7');
-  const h6 = c.findings.find(f => f.id === 'H6');
-  const h1 = c.findings.find(f => f.id === 'H1');
-  assert.equal(h7.review.status, 'descartada');
-  assert.ok(/costilla/i.test(h7.review.nota));
-  assert.ok(h7.audit.length >= 2);
-  assert.equal(h6.source, 'reporte');
-  assert.equal(defaultReviewStatus(h6), null);
-  assert.equal(h1.review.status, 'propuesta');
+  assert.deepEqual(c.findings.map(f => f.id), ['H1', 'H2']);
+  assert.ok(/ficticio/i.test(c.findings[0].title) && /ficticio/i.test(c.findings[1].title));
+  assert.deepEqual(c.findings.map(f => f.organ), ['higado', 'pulmon_izquierdo']);
+  for (const f of c.findings) { assert.equal(f.source, 'interpretacion_ia'); assert.equal(f.review.status, 'propuesta'); assert.equal(defaultReviewStatus(f), 'propuesta'); }
   assert.equal(reportStatus(c.findings), 'preliminar');
-  assert.equal(isActiveFinding(h7), false);
   const counts = reviewCounts(c.findings);
-  assert.equal(counts.descartada, 1);
-  assert.ok(counts.propuesta >= 4);
+  assert.equal(counts.propuesta, 2); assert.equal(counts.descartada || 0, 0);
 });
 
 test('descartar exige nota; pendiente y confirmada no', () => {

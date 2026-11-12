@@ -73,14 +73,14 @@ def run(suffix, W, H, mobile=False):
         result['case'] = ev("window.__case")
         result['n_findings'] = ev("viewer.findings.length")
         result['finding_pos'] = ev("Object.fromEntries(viewer.findings.map(f=>[f.id,[+f.pos.x.toFixed(2),+f.pos.y.toFixed(2),+f.pos.z.toFixed(2)]]))")
-        # H1/H2 should sit on the right kidney AABB
+        # H1 (quiste) sobre el hígado y H2 (nódulo) sobre el pulmón izquierdo (caja envolvente)
         result['kidney_ok'] = ev("""(()=>{
-          const rk=viewer.organs.get('rinon_derecho'), lk=viewer.organs.get('rinon_izquierdo');
+          const rk=viewer.organs.get('higado'), lk=viewer.organs.get('pulmon_izquierdo');
           const box=o=>{const g=o.real.geometry; g.computeBoundingBox(); const b=g.boundingBox; return {min:[b.min.x,b.min.y,b.min.z], max:[b.max.x,b.max.y,b.max.z]};};
           const inside=(p,b,pad=8)=>p[0]>=b.min[0]-pad&&p[0]<=b.max[0]+pad&&p[1]>=b.min[1]-pad&&p[1]<=b.max[1]+pad&&p[2]>=b.min[2]-pad&&p[2]<=b.max[2]+pad;
           const br=box(rk), bl=box(lk);
           const pos=Object.fromEntries(viewer.findings.map(f=>[f.id,[f.pos.x,f.pos.y,f.pos.z]]));
-          return {rk:br, lk:bl, H1: inside(pos.H1,br), H2: inside(pos.H2,br), H3: inside(pos.H3,bl)};
+          return {rk:br, lk:bl, H1: inside(pos.H1,br), H2: inside(pos.H2,bl)};
         })()""")
 
         # abdomen view
@@ -109,9 +109,9 @@ def run(suffix, W, H, mobile=False):
         ev("viewer.setSystemVisible('respiratorio', true)")
 
         # isolate + explode
-        ev("""(()=>{const v=viewer; v.showAll(); v.isolate('rinon_derecho');
-          document.getElementById('explode').value=40; v.setExplode(0.4); v.select('H2');})()""")
-        ev("viewer.flyToFinding('H2')")
+        ev("""(()=>{const v=viewer; v.showAll(); v.isolate('higado');
+          document.getElementById('explode').value=40; v.setExplode(0.4); v.select('H1');})()""")
+        ev("viewer.flyToFinding('H1')")
         pg.wait_for_timeout(900)
         result['isolated'] = ev("viewer.isolated")
         pg.screenshot(path=str(OUT / f'modelo_ejemplo_rinon_{suffix}.png'))
@@ -179,17 +179,17 @@ def ok_report(label, r):
         fails.append(f"missing organs {r['missing']}")
     if r['case'] != 'd.bin':
         fails.append(f"case {r['case']}")
-    if r['n_findings'] != 7:
+    if r['n_findings'] != 2:
         fails.append(f"findings {r['n_findings']}")
     ko = r['kidney_ok']
-    for k in ('H1', 'H2', 'H3'):
+    for k in ('H1', 'H2'):
         if not ko.get(k):
-            fails.append(f"{k} not on kidney")
+            fails.append(f"{k} not on its organ")
     if not r['toggle_liver']:
         fails.append('liver toggle failed')
     if not r['lungs_off']:
         fails.append('lung system toggle failed')
-    if r['isolated'] != 'rinon_derecho':
+    if r['isolated'] != 'higado':
         fails.append(f"isolate {r['isolated']}")
     if not r['attribution_in_case']:
         fails.append('no attribution in case tab')

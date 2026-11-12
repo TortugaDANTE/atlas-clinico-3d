@@ -1,1361 +1,1014 @@
 {
-  "schema": "atlas-clinico/case@1",
-  "example": true,
-  "case": {
-    "id": "EJEMPLO-001",
-    "title": "Caso de ejemplo",
-    "subtitle": "Microlitiasis renal bilateral + calcificación extrarrenal + lipoma",
-    "patient": "Paciente ficticio (adulto)",
-    "study": "TC simple de abdomen · SINTÉTICA (modelo genérico)",
-    "date": "—",
-    "equipment": "—",
-    "institution": "—",
-    "general_summary": "EJEMPLO: microlitiasis renal bilateral no obstructiva; calcificación mesentérica aislada; lipoma subcutáneo (de reporte). Una propuesta de «calcificación de pared» se descartó: era la punta de una costilla (H7). Resumen redactado para la demo, no es un diagnóstico.",
-    "disclaimer": "Esta herramienta muestra una vista 3D y un expediente de apoyo. Los hallazgos marcados como *Propuesta de IA* no son un diagnóstico ni un reporte oficial de radiología. El médico tratante debe confirmar, modificar o descartar cada propuesta. No es un dispositivo médico (no tiene registro FDA ni COFEPRIS). Demo con datos de ejemplo.",
-    "report_available": false
-  },
-  "model": {
-    "units": "mm",
-    "axes": "x=izquierda del paciente, y=craneal, z=anterior",
-    "transform_matrix": null,
-    "organs": [
-      {
-        "id": "piel",
-        "label": "Piel y contorno corporal",
-        "system": "cuerpo",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "piel"
-        },
-        "tex": "skin",
-        "color": "#d9a98f",
-        "explode_mm": [
-          0,
-          0,
-          0
-        ],
-        "slice": {
-          "gray": 0.3,
-          "order": 0
-        },
-        "shell": true,
-        "opacity": 0.16,
-        "default_visible": true,
-        "pick": false
-      },
-      {
-        "id": "pared_abdominal",
-        "label": "Pared abdominal (músculo)",
-        "system": "muscular",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "pared_abdominal"
-        },
-        "tex": "wall",
-        "color": "#a85a4e",
-        "explode_mm": [
-          0,
-          0,
-          0
-        ],
-        "slice": {
-          "gray": 0.46,
-          "order": 1
-        },
-        "shell": true,
-        "opacity": 0.2,
-        "default_visible": true,
-        "pick": false
-      },
-      {
-        "id": "musculos",
-        "label": "Psoas y musculatura corporal",
-        "system": "muscular",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "musculos"
-        },
-        "tex": "muscle",
-        "color": "#8e2f2b",
-        "explode_mm": [
-          0,
-          0,
-          -70
-        ],
-        "slice": {
-          "gray": 0.5,
-          "order": 10
-        },
-        "default_visible": false
-      },
-      {
-        "id": "columna",
-        "label": "Columna vertebral",
-        "system": "oseo",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "columna"
-        },
-        "tex": "bone",
-        "color": "#e6dcc3",
-        "explode_mm": [
-          0,
-          0,
-          -110
-        ],
-        "slice": {
-          "gray": 0.9,
-          "order": 60
-        }
-      },
-      {
-        "id": "costillas",
-        "label": "Caja torácica (costillas y esternón)",
-        "system": "oseo",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "costillas"
-        },
-        "tex": "bone",
-        "color": "#e6dcc3",
-        "explode_mm": [
-          -1,
-          90,
-          6
-        ],
-        "slice": {
-          "gray": 0.9,
-          "order": 60
-        }
-      },
-      {
-        "id": "pelvis",
-        "label": "Pelvis ósea",
-        "system": "oseo",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "pelvis"
-        },
-        "tex": "bone",
-        "color": "#e6dcc3",
-        "explode_mm": [
-          -1,
-          -90,
-          -9
-        ],
-        "slice": {
-          "gray": 0.9,
-          "order": 60
-        }
-      },
-      {
-        "id": "craneo",
-        "label": "Cráneo y mandíbula",
-        "system": "oseo",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "craneo"
-        },
-        "tex": "bone",
-        "color": "#eee6d4",
-        "explode_mm": [
-          0,
-          80,
-          0
-        ],
-        "slice": {
-          "gray": 0.92,
-          "order": 62
-        }
-      },
-      {
-        "id": "miembros",
-        "label": "Huesos de miembros y cinturas",
-        "system": "oseo",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "miembros"
-        },
-        "tex": "bone",
-        "color": "#e6dcc3",
-        "explode_mm": [
-          -1,
-          -70,
-          2
-        ],
-        "slice": {
-          "gray": 0.88,
-          "order": 61
-        }
-      },
-      {
-        "id": "rinon_derecho",
-        "label": "Riñón derecho",
-        "system": "urinario",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "rinon_derecho"
-        },
-        "tex": "kidney",
-        "color": "#8a3b30",
-        "explode_mm": [
-          -138,
-          -21,
-          0
-        ],
-        "slice": {
-          "gray": 0.6,
-          "order": 30
-        },
-        "tex_repeat": [
-          3,
-          3
-        ]
-      },
-      {
-        "id": "rinon_izquierdo",
-        "label": "Riñón izquierdo",
-        "system": "urinario",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "rinon_izquierdo"
-        },
-        "tex": "kidney",
-        "color": "#8a3b30",
-        "explode_mm": [
-          138,
-          21,
-          0
-        ],
-        "slice": {
-          "gray": 0.6,
-          "order": 30
-        },
-        "tex_repeat": [
-          3,
-          3
-        ]
-      },
-      {
-        "id": "ureteres",
-        "label": "Uréteres",
-        "system": "urinario",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "ureteres"
-        },
-        "tex": "ureter",
-        "color": "#d6ba96",
-        "explode_mm": [
-          0,
-          -69,
-          9
-        ],
-        "slice": {
-          "gray": 0.55,
-          "order": 28
-        }
-      },
-      {
-        "id": "vejiga",
-        "label": "Vejiga urinaria",
-        "system": "urinario",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "vejiga"
-        },
-        "tex": "bladder",
-        "color": "#c4b082",
-        "explode_mm": [
-          -2,
-          -90,
-          2
-        ],
-        "slice": {
-          "gray": 0.52,
-          "order": 27
-        }
-      },
-      {
-        "id": "prostata",
-        "label": "Próstata",
-        "system": "urinario",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "prostata"
-        },
-        "tex": "bladder",
-        "color": "#b07882",
-        "explode_mm": [
-          -1,
-          -80,
-          1
-        ],
-        "slice": {
-          "gray": 0.5,
-          "order": 26
-        },
-        "default_visible": true
-      },
-      {
-        "id": "aorta",
-        "label": "Aorta",
-        "system": "vascular",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "aorta"
-        },
-        "tex": "artery",
-        "color": "#b43237",
-        "explode_mm": [
-          5,
-          60,
-          4
-        ],
-        "slice": {
-          "gray": 0.35,
-          "order": 40
-        }
-      },
-      {
-        "id": "vena_cava",
-        "label": "Vena cava (inferior y superior)",
-        "system": "vascular",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "vena_cava"
-        },
-        "tex": "vein",
-        "color": "#4664aa",
-        "explode_mm": [
-          -11,
-          56,
-          18
-        ],
-        "slice": {
-          "gray": 0.32,
-          "order": 39
-        }
-      },
-      {
-        "id": "higado",
-        "label": "Hígado",
-        "system": "digestivo",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "higado"
-        },
-        "tex": "liver",
-        "color": "#82372d",
-        "explode_mm": [
-          -63,
-          124,
-          57
-        ],
-        "slice": {
-          "gray": 0.48,
-          "order": 33
-        }
-      },
-      {
-        "id": "vesicula",
-        "label": "Vesícula biliar",
-        "system": "digestivo",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "vesicula"
-        },
-        "tex": "gallbladder",
-        "color": "#508250",
-        "explode_mm": [
-          -82,
-          62,
-          95
-        ],
-        "slice": {
-          "gray": 0.5,
-          "order": 34
-        }
-      },
-      {
-        "id": "bazo",
-        "label": "Bazo",
-        "system": "digestivo",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "bazo"
-        },
-        "tex": "spleen",
-        "color": "#8c323c",
-        "explode_mm": [
-          117,
-          75,
-          13
-        ],
-        "slice": {
-          "gray": 0.5,
-          "order": 32
-        }
-      },
-      {
-        "id": "estomago",
-        "label": "Estómago",
-        "system": "digestivo",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "estomago"
-        },
-        "tex": "stomach",
-        "color": "#c4826e",
-        "explode_mm": [
-          54,
-          89,
-          77
-        ],
-        "slice": {
-          "gray": 0.47,
-          "order": 31
-        }
-      },
-      {
-        "id": "pancreas",
-        "label": "Páncreas",
-        "system": "digestivo",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "pancreas"
-        },
-        "tex": "pancreas",
-        "color": "#d2a46a",
-        "explode_mm": [
-          -12,
-          37,
-          81
-        ],
-        "slice": {
-          "gray": 0.5,
-          "order": 31
-        }
-      },
-      {
-        "id": "colon",
-        "label": "Intestino grueso",
-        "system": "digestivo",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "colon"
-        },
-        "tex": "colon",
-        "color": "#c78a72",
-        "explode_mm": [
-          0,
-          -113,
-          42
-        ],
-        "slice": {
-          "gray": 0.46,
-          "order": 29
-        }
-      },
-      {
-        "id": "intestino_delgado",
-        "label": "Intestino delgado",
-        "system": "digestivo",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "intestino_delgado"
-        },
-        "tex": "intestine",
-        "color": "#d99a8e",
-        "explode_mm": [
-          -5,
-          -115,
-          79
-        ],
-        "slice": {
-          "gray": 0.45,
-          "order": 28
-        }
-      },
-      {
-        "id": "esofago",
-        "label": "Esófago",
-        "system": "digestivo",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "esofago"
-        },
-        "tex": "stomach",
-        "color": "#b46e6e",
-        "explode_mm": [
-          0,
-          50,
-          -1
-        ],
-        "slice": {
-          "gray": 0.44,
-          "order": 30
-        }
-      },
-      {
-        "id": "corazon",
-        "label": "Corazón",
-        "system": "cardiaco",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "corazon"
-        },
-        "tex": "heart",
-        "color": "#aa2d37",
-        "explode_mm": [
-          4,
-          79,
-          13
-        ],
-        "slice": {
-          "gray": 0.4,
-          "order": 45
-        }
-      },
-      {
-        "id": "pulmon_derecho",
-        "label": "Pulmón derecho",
-        "system": "respiratorio",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "pulmon_derecho"
-        },
-        "tex": "lung",
-        "color": "#b47882",
-        "explode_mm": [
-          -28,
-          106,
-          -5
-        ],
-        "slice": {
-          "gray": 0.22,
-          "order": 20
-        }
-      },
-      {
-        "id": "pulmon_izquierdo",
-        "label": "Pulmón izquierdo",
-        "system": "respiratorio",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "pulmon_izquierdo"
-        },
-        "tex": "lung",
-        "color": "#b47882",
-        "explode_mm": [
-          38,
-          103,
-          0
-        ],
-        "slice": {
-          "gray": 0.22,
-          "order": 20
-        }
-      },
-      {
-        "id": "encefalo",
-        "label": "Encéfalo",
-        "system": "nervioso",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "encefalo"
-        },
-        "tex": "brain",
-        "color": "#e6c8b4",
-        "explode_mm": [
-          0,
-          40,
-          0
-        ],
-        "slice": {
-          "gray": 0.58,
-          "order": 70
-        },
-        "default_visible": false
-      }
-    ],
-    "view": {
-      "target": [
-        0,
-        0,
-        0
-      ],
-      "pos": [
-        210,
-        80,
-        980
-      ],
-      "fit_h_mm": 700,
-      "fit_w_mm": 520,
-      "max_distance": 4200,
-      "camera_far": 8000,
-      "floor_y": -1114,
-      "floor_size": 1800
+ "schema": "atlas-clinico/case@1",
+ "example": true,
+ "case": {
+  "id": "EJEMPLO-001",
+  "title": "Caso de ejemplo",
+  "subtitle": "Quiste hepático simple + nódulo pulmonar (ejemplo ficticio)",
+  "patient": "Paciente ficticio (adulto)",
+  "study": "TC de ejemplo · SINTÉTICA (modelo genérico)",
+  "date": "—",
+  "equipment": "—",
+  "institution": "—",
+  "general_summary": "EJEMPLO FICTICIO: un quiste hepático simple de ≈ 2 cm (segmento VII) y un nódulo pulmonar sólido de ≈ 6 mm (lóbulo inferior izquierdo). Ambos son datos inventados para demostrar la revisión del médico (Confirmar · Descartar · Modificar · Dejar pendiente); no corresponden a ningún paciente ni son un diagnóstico.",
+  "disclaimer": "Esta herramienta muestra una vista 3D y un expediente de apoyo. Los hallazgos marcados como *Propuesta de IA* no son un diagnóstico ni un reporte oficial de radiología. El médico tratante debe confirmar, modificar o descartar cada propuesta. No es un dispositivo médico (no tiene registro FDA ni COFEPRIS). Demo con datos de ejemplo.",
+  "report_available": false
+ },
+ "model": {
+  "units": "mm",
+  "axes": "x=izquierda del paciente, y=craneal, z=anterior",
+  "transform_matrix": null,
+  "organs": [
+   {
+    "id": "piel",
+    "label": "Piel y contorno corporal",
+    "system": "cuerpo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "piel"
     },
+    "tex": "skin",
+    "color": "#d9a98f",
+    "explode_mm": [
+     0,
+     0,
+     0
+    ],
     "slice": {
-      "axial": {
-        "u": [
-          -200,
-          200
-        ],
-        "v": [
-          -160,
-          160
-        ],
-        "range": [
-          -1120,
-          630
-        ],
-        "init": 0
-      },
-      "coronal": {
-        "u": [
-          -200,
-          200
-        ],
-        "v": [
-          -320,
-          360
-        ],
-        "range": [
-          -160,
-          220
-        ],
-        "init": 30
-      },
-      "sagital": {
-        "u": [
-          -160,
-          160
-        ],
-        "v": [
-          -320,
-          360
-        ],
-        "range": [
-          -200,
-          200
-        ],
-        "init": -60
-      }
+     "gray": 0.3,
+     "order": 0
     },
-    "source": {
-      "name": "BodyParts3D 4.0",
-      "license": "CC BY 4.0",
-      "attribution": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
-      "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html"
-    }
-  },
-  "findings": [
-    {
-      "id": "H1",
-      "type": "litiasis_renal",
-      "title": "Cálculo renal derecho · foco A",
-      "organ": "rinon_derecho",
-      "location": "Riñón derecho, cáliz inferior",
-      "position_mm": [
-        -55.3,
-        -56.8,
-        10.28
-      ],
-      "size_mm": 2.5,
-      "hu_max": 620,
-      "note": "Imagen hiperdensa puntiforme sin hidronefrosis asociada. Dato de EJEMPLO.",
-      "source": "interpretacion_ia",
-      "callout": {
-        "offset_mm": [
-          -55,
-          -5,
-          40
-        ]
-      },
-      "evidence": [
-        {
-          "type": "ancla_3d",
-          "position_mm": [
-            -55.3,
-            -56.8,
-            10.28
-          ]
-        }
-      ],
-      "confidence": {
-        "level": "media",
-        "score": null
-      },
-      "suggested_actions": [
-        {
-          "id": "H1-A1",
-          "kind": "estudio",
-          "text": "Que un radiólogo confirme número, tamaño y ubicación calicial de los litos en el reporte oficial.",
-          "review": {
-            "status": "propuesta",
-            "reviewer": null,
-            "fecha": null,
-            "nota": null
-          }
-        }
-      ],
-      "audit": [
-        {
-          "fecha": "2026-11-12T10:00:00-06:00",
-          "actor": "pipeline-demo",
-          "de": null,
-          "a": "propuesta",
-          "nota": "Alta de ejemplo (dato sintético)."
-        }
-      ],
-      "review": {
-        "status": "propuesta",
-        "reviewer": null,
-        "fecha": null,
-        "nota": null
-      }
+    "shell": true,
+    "opacity": 0.16,
+    "default_visible": true,
+    "pick": false
+   },
+   {
+    "id": "pared_abdominal",
+    "label": "Pared abdominal (músculo)",
+    "system": "muscular",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "pared_abdominal"
     },
-    {
-      "id": "H2",
-      "type": "litiasis_renal",
-      "title": "Cálculo renal derecho · foco B",
-      "organ": "rinon_derecho",
-      "location": "Riñón derecho, polo inferior",
-      "position_mm": [
-        -55.93,
-        -3.02,
-        0.21
-      ],
-      "size_mm": 3.5,
-      "hu_max": 980,
-      "note": "Podría corresponder a uno o dos litos contiguos; confirmar número y tamaño. Dato de EJEMPLO.",
-      "source": "interpretacion_ia",
-      "callout": {
-        "offset_mm": [
-          -55,
-          10,
-          40
-        ]
-      },
-      "evidence": [
-        {
-          "type": "ancla_3d",
-          "position_mm": [
-            -55.93,
-            -3.02,
-            0.21
-          ]
-        }
-      ],
-      "confidence": {
-        "level": "media",
-        "score": null
-      },
-      "suggested_actions": [],
-      "audit": [
-        {
-          "fecha": "2026-11-12T10:00:00-06:00",
-          "actor": "pipeline-demo",
-          "de": null,
-          "a": "propuesta",
-          "nota": "Alta de ejemplo (dato sintético)."
-        }
-      ],
-      "review": {
-        "status": "propuesta",
-        "reviewer": null,
-        "fecha": null,
-        "nota": null
-      }
-    },
-    {
-      "id": "H3",
-      "type": "litiasis_renal",
-      "title": "Cálculo renal izquierdo",
-      "organ": "rinon_izquierdo",
-      "location": "Riñón izquierdo, cáliz inferior",
-      "position_mm": [
-        59.19,
-        -39.92,
-        8.99
-      ],
-      "size_mm": 2.0,
-      "hu_max": 710,
-      "note": "Lito no obstructivo. Dato de EJEMPLO.",
-      "source": "interpretacion_ia",
-      "callout": {
-        "offset_mm": [
-          55,
-          10,
-          40
-        ]
-      },
-      "evidence": [
-        {
-          "type": "ancla_3d",
-          "position_mm": [
-            59.19,
-            -39.92,
-            8.99
-          ]
-        }
-      ],
-      "confidence": {
-        "level": "media",
-        "score": null
-      },
-      "suggested_actions": [
-        {
-          "id": "H3-A1",
-          "kind": "lab",
-          "text": "Estudio metabólico de litiasis (orina de 24 h: calcio, oxalato, citrato, ácido úrico, sodio). No iniciar fármacos sin receta.",
-          "review": {
-            "status": "propuesta",
-            "reviewer": null,
-            "fecha": null,
-            "nota": null
-          }
-        },
-        {
-          "id": "H3-A2",
-          "kind": "cuidado",
-          "text": "Hidratación para orinar unos 2–2.5 L al día, a criterio del médico.",
-          "review": {
-            "status": "propuesta",
-            "reviewer": null,
-            "fecha": null,
-            "nota": null
-          }
-        }
-      ],
-      "audit": [
-        {
-          "fecha": "2026-11-12T10:00:00-06:00",
-          "actor": "pipeline-demo",
-          "de": null,
-          "a": "propuesta",
-          "nota": "Alta de ejemplo (dato sintético)."
-        }
-      ],
-      "review": {
-        "status": "propuesta",
-        "reviewer": null,
-        "fecha": null,
-        "nota": null
-      }
-    },
-    {
-      "id": "H4",
-      "type": "calcificacion_extrarrenal",
-      "title": "Calcificación extrarrenal (mesenterio)",
-      "organ": "intestino_delgado",
-      "location": "Intestino delgado / mesenterio (ejemplo)",
-      "position_mm": [
-        5.43,
-        -95.7,
-        88.08
-      ],
-      "size_mm": 10,
-      "hu_max": 1400,
-      "note": "Conglomerado de calcificaciones fuera de la vía urinaria. Diferenciar ganglio calcificado vs. contenido intestinal. Dato de EJEMPLO.",
-      "source": "interpretacion_ia",
-      "callout": {
-        "offset_mm": [
-          -40,
-          -10,
-          50
-        ]
-      },
-      "evidence": [
-        {
-          "type": "ancla_3d",
-          "position_mm": [
-            5.43,
-            -95.7,
-            88.08
-          ]
-        }
-      ],
-      "confidence": {
-        "level": "baja",
-        "score": null
-      },
-      "suggested_actions": [
-        {
-          "id": "H4-A1",
-          "kind": "estudio",
-          "text": "Que el radiólogo precise si se trata de un ganglio calcificado, contenido intestinal u otra cosa.",
-          "review": {
-            "status": "propuesta",
-            "reviewer": null,
-            "fecha": null,
-            "nota": null
-          }
-        }
-      ],
-      "audit": [
-        {
-          "fecha": "2026-11-12T10:00:00-06:00",
-          "actor": "pipeline-demo",
-          "de": null,
-          "a": "propuesta",
-          "nota": "Alta de ejemplo (dato sintético)."
-        }
-      ],
-      "review": {
-        "status": "propuesta",
-        "reviewer": null,
-        "fecha": null,
-        "nota": null
-      }
-    },
-    {
-      "id": "H5",
-      "type": "calcificacion_pared",
-      "title": "Calcificación en pared abdominal",
-      "organ": "pared_abdominal",
-      "location": "Músculo de la pared lateral derecha",
-      "position_mm": [
-        -126.94,
-        1.97,
-        24.7
-      ],
-      "size_mm": 9,
-      "hu_max": 800,
-      "note": "Calcificación intramuscular focal. Valorar antecedente de inyecciones o trauma. Dato de EJEMPLO.",
-      "source": "interpretacion_ia",
-      "callout": {
-        "offset_mm": [
-          -50,
-          10,
-          45
-        ]
-      },
-      "evidence": [
-        {
-          "type": "ancla_3d",
-          "position_mm": [
-            -126.94,
-            1.97,
-            24.7
-          ]
-        }
-      ],
-      "confidence": {
-        "level": "media",
-        "score": null
-      },
-      "suggested_actions": [],
-      "audit": [
-        {
-          "fecha": "2026-11-12T10:00:00-06:00",
-          "actor": "pipeline-demo",
-          "de": null,
-          "a": "propuesta",
-          "nota": "Alta de ejemplo (dato sintético)."
-        }
-      ],
-      "review": {
-        "status": "propuesta",
-        "reviewer": null,
-        "fecha": null,
-        "nota": null
-      }
-    },
-    {
-      "id": "H6",
-      "type": "lipoma",
-      "title": "Lipoma subcutáneo (ejemplo)",
-      "organ": "piel",
-      "location": "Tejido subcutáneo, flanco derecho",
-      "position_mm": [
-        -200.59,
-        -8.4,
-        2.94
-      ],
-      "size_mm": [
-        22,
-        38,
-        30
-      ],
-      "hu_max": null,
-      "hu_mean": -95,
-      "note": "Lesión ovalada de densidad grasa, bien delimitada. Dato de EJEMPLO para demostrar el tipo de hallazgo.",
-      "source": "reporte",
-      "callout": {
-        "offset_mm": [
-          -50,
-          5,
-          40
-        ]
-      },
-      "lesion": {
-        "kind": "lipoma",
-        "dims_mm": [
-          11,
-          19,
-          15
-        ]
-      },
-      "evidence": [
-        {
-          "type": "ancla_3d",
-          "position_mm": [
-            -200.59,
-            -8.4,
-            2.94
-          ]
-        }
-      ],
-      "confidence": {
-        "level": "alta",
-        "score": null
-      },
-      "suggested_actions": []
-    },
-    {
-      "id": "H7",
-      "type": "calcificacion_pared",
-      "title": "Calcificación de pared (corregida, ejemplo)",
-      "organ": "costillas",
-      "location": "Punta de costilla inferior derecha (ejemplo)",
-      "position_mm": [
-        -121.33,
-        30.29,
-        -10.94
-      ],
-      "size_mm": 8,
-      "size_text": "≈ 8 mm (medición inicial, ejemplo)",
-      "hu_max": 900,
-      "note": "Propuesta inicial incorrecta de EJEMPLO. No es calcio en el músculo de la pared: es la punta de una costilla flotante (hueso normal).",
-      "source": "interpretacion_ia",
-      "lesion": {
-        "kind": "none"
-      },
-      "callout": {
-        "offset_mm": [
-          -45,
-          20,
-          40
-        ]
-      },
-      "confidence": {
-        "level": "alta",
-        "score": null
-      },
-      "evidence": [
-        {
-          "type": "ancla_3d",
-          "position_mm": [
-            -121.33,
-            30.29,
-            -10.94
-          ]
-        }
-      ],
-      "suggested_actions": [],
-      "review": {
-        "status": "descartada",
-        "reviewer": "demo",
-        "fecha": "2026-11-12T10:20:00-06:00",
-        "nota": "Corrección de ejemplo: el foco corresponde a la punta de una costilla flotante, no a una calcificación muscular. Se descarta como hallazgo patológico. No volver a presentarlo como calcificación de pared."
-      },
-      "audit": [
-        {
-          "fecha": "2026-11-12T10:00:00-06:00",
-          "actor": "pipeline-demo",
-          "de": null,
-          "a": "propuesta",
-          "nota": "Alta errónea de ejemplo como calcificación de pared."
-        },
-        {
-          "fecha": "2026-11-12T10:20:00-06:00",
-          "actor": "demo",
-          "de": "propuesta",
-          "a": "descartada",
-          "nota": "Revisión de ejemplo: es la punta de la costilla flotante."
-        }
-      ]
-    }
-  ],
-  "organ_notes": [
-    {
-      "organ": "higado",
-      "status": "sin_hallazgos",
-      "text": "Sin hallazgos relevantes (ejemplo).",
-      "review": {
-        "status": "propuesta",
-        "reviewer": null,
-        "fecha": null,
-        "nota": null
-      }
-    },
-    {
-      "organ": "bazo",
-      "status": "sin_hallazgos",
-      "text": "Sin hallazgos relevantes (ejemplo).",
-      "review": {
-        "status": "propuesta",
-        "reviewer": null,
-        "fecha": null,
-        "nota": null
-      }
-    },
-    {
-      "organ": "pancreas",
-      "status": "sin_hallazgos",
-      "text": "Sin hallazgos relevantes (ejemplo).",
-      "review": {
-        "status": "propuesta",
-        "reviewer": null,
-        "fecha": null,
-        "nota": null
-      }
-    },
-    {
-      "organ": "vesicula",
-      "status": "sin_hallazgos",
-      "text": "Sin hallazgos relevantes (ejemplo).",
-      "review": {
-        "status": "propuesta",
-        "reviewer": null,
-        "fecha": null,
-        "nota": null
-      }
-    },
-    {
-      "organ": "aorta",
-      "status": "sin_hallazgos",
-      "text": "Calibre conservado (ejemplo).",
-      "review": {
-        "status": "propuesta",
-        "reviewer": null,
-        "fecha": null,
-        "nota": null
-      }
-    },
-    {
-      "organ": "vejiga",
-      "status": "sin_hallazgos",
-      "text": "Sin hallazgos relevantes (ejemplo).",
-      "review": {
-        "status": "propuesta",
-        "reviewer": null,
-        "fecha": null,
-        "nota": null
-      }
-    },
-    {
-      "organ": "columna",
-      "status": "sin_hallazgos",
-      "text": "Sin alteraciones relevantes (ejemplo).",
-      "review": {
-        "status": "propuesta",
-        "reviewer": null,
-        "fecha": null,
-        "nota": null
-      }
-    }
-  ],
-  "review_points": [
-    {
-      "text": "Que un radiólogo emita el reporte oficial y confirme número, tamaño y ubicación calicial de los litos.",
-      "source": "interpretacion_ia",
-      "review": {
-        "status": "propuesta",
-        "reviewer": null,
-        "fecha": null,
-        "nota": null
-      }
-    },
-    {
-      "text": "Aclarar si los focos B del riñón derecho son uno o dos litos.",
-      "source": "interpretacion_ia",
-      "review": {
-        "status": "propuesta",
-        "reviewer": null,
-        "fecha": null,
-        "nota": null
-      }
-    },
-    {
-      "text": "Definir la naturaleza de la calcificación mesentérica (ganglio calcificado vs. contenido intestinal).",
-      "source": "interpretacion_ia",
-      "review": {
-        "status": "propuesta",
-        "reviewer": null,
-        "fecha": null,
-        "nota": null
-      }
-    },
-    {
-      "text": "Valorar antecedente para la calcificación de pared abdominal (inyecciones, trauma).",
-      "source": "interpretacion_ia",
-      "review": {
-        "status": "propuesta",
-        "reviewer": null,
-        "fecha": null,
-        "nota": null
-      }
-    },
-    {
-      "text": "Estudio metabólico de litiasis e hidratación, a criterio del urólogo.",
-      "source": "interpretacion_ia",
-      "review": {
-        "status": "propuesta",
-        "reviewer": null,
-        "fecha": null,
-        "nota": null
-      }
-    },
-    {
-      "text": "La propuesta de calcificación de pared (H7) se descartó: era la punta de una costilla flotante (dato de EJEMPLO).",
-      "source": "interpretacion_ia",
-      "review": {
-        "status": "confirmada",
-        "reviewer": "demo",
-        "fecha": "2026-11-12T10:20:00-06:00",
-        "nota": "Corrección ya incorporada al expediente de ejemplo (H7 descartado). El médico tratante puede ratificarlo."
-      }
-    }
-  ],
-  "credits": {
-    "model": "Modelo anatómico de cuerpo entero derivado de BodyParts3D 4.0 (Database Center for Life Science, Japón), remallado y decimado para esta demo; no es un paciente real ni un estudio clínico. BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
-    "libs": [
-      "three.js r160 (MIT)",
-      "@google/model-viewer 3.5.0 (Apache-2.0)",
-      "BodyParts3D 4.0 (CC BY 4.0, Database Center for Life Science) para el modelo de ejemplo de cuerpo entero"
-    ]
-  },
-  "schema_extension": "revision-clinica-1",
-  "clinical": {
-    "paciente": {
-      "nombre": "Paciente ficticio",
-      "sexo": "M",
-      "edad_anos": 40,
-      "fecha_nacimiento": null,
-      "identificadores": []
-    },
-    "consentimiento": {
-      "otorgado": true,
-      "fecha": "2026-11-12",
-      "nota": "Uso de este visor y expediente de apoyo, con cifrado local, para compartir propuestas de IA con el médico tratante. No sustituye consentimiento de un procedimiento clínico. (Ejemplo.)"
-    },
-    "antecedentes": [
-      {
-        "id": "A1",
-        "text": "Sin antecedentes relevantes en este ejemplo.",
-        "review": {
-          "status": "propuesta",
-          "reviewer": null,
-          "fecha": null,
-          "nota": null
-        }
-      }
+    "tex": "wall",
+    "color": "#a85a4e",
+    "explode_mm": [
+     0,
+     0,
+     0
     ],
-    "alergias": [],
-    "medicacion": [],
-    "estudios": [
-      {
-        "id": "est-tc-ejemplo",
-        "modalidad": "CT",
-        "descripcion": "TC simple de abdomen sintética (modelo genérico).",
-        "fecha": null,
-        "case_id": "EJEMPLO-001"
-      }
+    "slice": {
+     "gray": 0.46,
+     "order": 1
+    },
+    "shell": true,
+    "opacity": 0.2,
+    "default_visible": true,
+    "pick": false
+   },
+   {
+    "id": "musculos",
+    "label": "Psoas y musculatura corporal",
+    "system": "muscular",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "musculos"
+    },
+    "tex": "muscle",
+    "color": "#8e2f2b",
+    "explode_mm": [
+     0,
+     0,
+     -70
     ],
-    "laboratorios": [
-      {
-        "id": "lab-cr",
-        "nombre": "Creatinina",
-        "valor": "0.90",
-        "unidad": "mg/dL",
-        "rango": {
-          "min": 0.7,
-          "max": 1.2,
-          "texto": "0.70–1.20"
-        },
-        "loinc": "2160-0",
-        "flag": "normal",
-        "fecha": "2026-11",
-        "documento_id": "lab-demo",
-        "review": {
-          "status": "propuesta",
-          "reviewer": null,
-          "fecha": null,
-          "nota": "Valor de ejemplo; confirmar contra el documento original."
-        }
-      },
-      {
-        "id": "lab-bun",
-        "nombre": "BUN",
-        "valor": "15",
-        "unidad": "mg/dL",
-        "rango": {
-          "min": 6,
-          "max": 20,
-          "texto": "6–20"
-        },
-        "loinc": "3094-0",
-        "flag": "normal",
-        "fecha": "2026-11",
-        "documento_id": "lab-demo",
-        "review": {
-          "status": "propuesta",
-          "reviewer": null,
-          "fecha": null,
-          "nota": null
-        }
-      },
-      {
-        "id": "lab-ego-ph",
-        "nombre": "pH urinario",
-        "valor": "5",
-        "unidad": null,
-        "rango": {
-          "min": 5,
-          "max": 7,
-          "texto": "5–7"
-        },
-        "loinc": "5803-2",
-        "flag": "border",
-        "fecha": "2026-11",
-        "documento_id": "lab-demo",
-        "review": {
-          "status": "propuesta",
-          "reviewer": null,
-          "fecha": null,
-          "nota": "Orina ácida (ejemplo): favorece algunos tipos de cálculo."
-        }
-      },
-      {
-        "id": "lab-ca",
-        "nombre": "Calcio sérico",
-        "valor": null,
-        "unidad": "mg/dL",
-        "rango": {
-          "min": 8.6,
-          "max": 10.2,
-          "texto": "8.6–10.2"
-        },
-        "loinc": "17861-6",
-        "flag": "warn",
-        "fecha": null,
-        "documento_id": null,
-        "review": {
-          "status": "propuesta",
-          "reviewer": null,
-          "fecha": null,
-          "nota": "No se midió en este ejemplo."
-        }
-      }
+    "slice": {
+     "gray": 0.5,
+     "order": 10
+    },
+    "default_visible": false
+   },
+   {
+    "id": "columna",
+    "label": "Columna vertebral",
+    "system": "oseo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "columna"
+    },
+    "tex": "bone",
+    "color": "#e6dcc3",
+    "explode_mm": [
+     0,
+     0,
+     -110
+    ],
+    "slice": {
+     "gray": 0.9,
+     "order": 60
+    }
+   },
+   {
+    "id": "costillas",
+    "label": "Caja torácica (costillas y esternón)",
+    "system": "oseo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "costillas"
+    },
+    "tex": "bone",
+    "color": "#e6dcc3",
+    "explode_mm": [
+     -1,
+     90,
+     6
+    ],
+    "slice": {
+     "gray": 0.9,
+     "order": 60
+    }
+   },
+   {
+    "id": "pelvis",
+    "label": "Pelvis ósea",
+    "system": "oseo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "pelvis"
+    },
+    "tex": "bone",
+    "color": "#e6dcc3",
+    "explode_mm": [
+     -1,
+     -90,
+     -9
+    ],
+    "slice": {
+     "gray": 0.9,
+     "order": 60
+    }
+   },
+   {
+    "id": "craneo",
+    "label": "Cráneo y mandíbula",
+    "system": "oseo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "craneo"
+    },
+    "tex": "bone",
+    "color": "#eee6d4",
+    "explode_mm": [
+     0,
+     80,
+     0
+    ],
+    "slice": {
+     "gray": 0.92,
+     "order": 62
+    }
+   },
+   {
+    "id": "miembros",
+    "label": "Huesos de miembros y cinturas",
+    "system": "oseo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "miembros"
+    },
+    "tex": "bone",
+    "color": "#e6dcc3",
+    "explode_mm": [
+     -1,
+     -70,
+     2
+    ],
+    "slice": {
+     "gray": 0.88,
+     "order": 61
+    }
+   },
+   {
+    "id": "rinon_derecho",
+    "label": "Riñón derecho",
+    "system": "urinario",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "rinon_derecho"
+    },
+    "tex": "kidney",
+    "color": "#8a3b30",
+    "explode_mm": [
+     -138,
+     -21,
+     0
+    ],
+    "slice": {
+     "gray": 0.6,
+     "order": 30
+    },
+    "tex_repeat": [
+     3,
+     3
     ]
+   },
+   {
+    "id": "rinon_izquierdo",
+    "label": "Riñón izquierdo",
+    "system": "urinario",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "rinon_izquierdo"
+    },
+    "tex": "kidney",
+    "color": "#8a3b30",
+    "explode_mm": [
+     138,
+     21,
+     0
+    ],
+    "slice": {
+     "gray": 0.6,
+     "order": 30
+    },
+    "tex_repeat": [
+     3,
+     3
+    ]
+   },
+   {
+    "id": "ureteres",
+    "label": "Uréteres",
+    "system": "urinario",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "ureteres"
+    },
+    "tex": "ureter",
+    "color": "#d6ba96",
+    "explode_mm": [
+     0,
+     -69,
+     9
+    ],
+    "slice": {
+     "gray": 0.55,
+     "order": 28
+    }
+   },
+   {
+    "id": "vejiga",
+    "label": "Vejiga urinaria",
+    "system": "urinario",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "vejiga"
+    },
+    "tex": "bladder",
+    "color": "#c4b082",
+    "explode_mm": [
+     -2,
+     -90,
+     2
+    ],
+    "slice": {
+     "gray": 0.52,
+     "order": 27
+    }
+   },
+   {
+    "id": "prostata",
+    "label": "Próstata",
+    "system": "urinario",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "prostata"
+    },
+    "tex": "bladder",
+    "color": "#b07882",
+    "explode_mm": [
+     -1,
+     -80,
+     1
+    ],
+    "slice": {
+     "gray": 0.5,
+     "order": 26
+    },
+    "default_visible": true
+   },
+   {
+    "id": "aorta",
+    "label": "Aorta",
+    "system": "vascular",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "aorta"
+    },
+    "tex": "artery",
+    "color": "#b43237",
+    "explode_mm": [
+     5,
+     60,
+     4
+    ],
+    "slice": {
+     "gray": 0.35,
+     "order": 40
+    }
+   },
+   {
+    "id": "vena_cava",
+    "label": "Vena cava (inferior y superior)",
+    "system": "vascular",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "vena_cava"
+    },
+    "tex": "vein",
+    "color": "#4664aa",
+    "explode_mm": [
+     -11,
+     56,
+     18
+    ],
+    "slice": {
+     "gray": 0.32,
+     "order": 39
+    }
+   },
+   {
+    "id": "higado",
+    "label": "Hígado",
+    "system": "digestivo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "higado"
+    },
+    "tex": "liver",
+    "color": "#82372d",
+    "explode_mm": [
+     -63,
+     124,
+     57
+    ],
+    "slice": {
+     "gray": 0.48,
+     "order": 33
+    }
+   },
+   {
+    "id": "vesicula",
+    "label": "Vesícula biliar",
+    "system": "digestivo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "vesicula"
+    },
+    "tex": "gallbladder",
+    "color": "#508250",
+    "explode_mm": [
+     -82,
+     62,
+     95
+    ],
+    "slice": {
+     "gray": 0.5,
+     "order": 34
+    }
+   },
+   {
+    "id": "bazo",
+    "label": "Bazo",
+    "system": "digestivo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "bazo"
+    },
+    "tex": "spleen",
+    "color": "#8c323c",
+    "explode_mm": [
+     117,
+     75,
+     13
+    ],
+    "slice": {
+     "gray": 0.5,
+     "order": 32
+    }
+   },
+   {
+    "id": "estomago",
+    "label": "Estómago",
+    "system": "digestivo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "estomago"
+    },
+    "tex": "stomach",
+    "color": "#c4826e",
+    "explode_mm": [
+     54,
+     89,
+     77
+    ],
+    "slice": {
+     "gray": 0.47,
+     "order": 31
+    }
+   },
+   {
+    "id": "pancreas",
+    "label": "Páncreas",
+    "system": "digestivo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "pancreas"
+    },
+    "tex": "pancreas",
+    "color": "#d2a46a",
+    "explode_mm": [
+     -12,
+     37,
+     81
+    ],
+    "slice": {
+     "gray": 0.5,
+     "order": 31
+    }
+   },
+   {
+    "id": "colon",
+    "label": "Intestino grueso",
+    "system": "digestivo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "colon"
+    },
+    "tex": "colon",
+    "color": "#c78a72",
+    "explode_mm": [
+     0,
+     -113,
+     42
+    ],
+    "slice": {
+     "gray": 0.46,
+     "order": 29
+    }
+   },
+   {
+    "id": "intestino_delgado",
+    "label": "Intestino delgado",
+    "system": "digestivo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "intestino_delgado"
+    },
+    "tex": "intestine",
+    "color": "#d99a8e",
+    "explode_mm": [
+     -5,
+     -115,
+     79
+    ],
+    "slice": {
+     "gray": 0.45,
+     "order": 28
+    }
+   },
+   {
+    "id": "esofago",
+    "label": "Esófago",
+    "system": "digestivo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "esofago"
+    },
+    "tex": "stomach",
+    "color": "#b46e6e",
+    "explode_mm": [
+     0,
+     50,
+     -1
+    ],
+    "slice": {
+     "gray": 0.44,
+     "order": 30
+    }
+   },
+   {
+    "id": "corazon",
+    "label": "Corazón",
+    "system": "cardiaco",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "corazon"
+    },
+    "tex": "heart",
+    "color": "#aa2d37",
+    "explode_mm": [
+     4,
+     79,
+     13
+    ],
+    "slice": {
+     "gray": 0.4,
+     "order": 45
+    }
+   },
+   {
+    "id": "pulmon_derecho",
+    "label": "Pulmón derecho",
+    "system": "respiratorio",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "pulmon_derecho"
+    },
+    "tex": "lung",
+    "color": "#b47882",
+    "explode_mm": [
+     -28,
+     106,
+     -5
+    ],
+    "slice": {
+     "gray": 0.22,
+     "order": 20
+    }
+   },
+   {
+    "id": "pulmon_izquierdo",
+    "label": "Pulmón izquierdo",
+    "system": "respiratorio",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "pulmon_izquierdo"
+    },
+    "tex": "lung",
+    "color": "#b47882",
+    "explode_mm": [
+     38,
+     103,
+     0
+    ],
+    "slice": {
+     "gray": 0.22,
+     "order": 20
+    }
+   },
+   {
+    "id": "encefalo",
+    "label": "Encéfalo",
+    "system": "nervioso",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "encefalo"
+    },
+    "tex": "brain",
+    "color": "#e6c8b4",
+    "explode_mm": [
+     0,
+     40,
+     0
+    ],
+    "slice": {
+     "gray": 0.58,
+     "order": 70
+    },
+    "default_visible": false
+   }
+  ],
+  "view": {
+   "target": [
+    0,
+    0,
+    0
+   ],
+   "pos": [
+    210,
+    80,
+    980
+   ],
+   "fit_h_mm": 700,
+   "fit_w_mm": 520,
+   "max_distance": 4200,
+   "camera_far": 8000,
+   "floor_y": -1114,
+   "floor_size": 1800
   },
-  "limitations": [
-    "El modelo de ejemplo es un atlas anatómico de cuerpo entero (BodyParts3D 4.0, CC BY 4.0), decimado para la web; no reproduce la anatomía de un paciente.",
-    "BodyParts3D 4.0 no incluye pelvis renal ni cálices; las capas colector_* del boceto anterior se omitieron en lugar de inventar geometría.",
-    "No hay malla de grasa visceral en el atlas de origen; esa capa se omitió."
+  "slice": {
+   "axial": {
+    "u": [
+     -200,
+     200
+    ],
+    "v": [
+     -160,
+     160
+    ],
+    "range": [
+     -1120,
+     630
+    ],
+    "init": 0
+   },
+   "coronal": {
+    "u": [
+     -200,
+     200
+    ],
+    "v": [
+     -320,
+     360
+    ],
+    "range": [
+     -160,
+     220
+    ],
+    "init": 30
+   },
+   "sagital": {
+    "u": [
+     -160,
+     160
+    ],
+    "v": [
+     -320,
+     360
+    ],
+    "range": [
+     -200,
+     200
+    ],
+    "init": -60
+   }
+  },
+  "source": {
+   "name": "BodyParts3D 4.0",
+   "license": "CC BY 4.0",
+   "attribution": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html"
+  }
+ },
+ "findings": [
+  {
+   "id": "H1",
+   "type": "quiste_hepatico",
+   "title": "Quiste hepático simple (ejemplo ficticio)",
+   "organ": "higado",
+   "location": "Hígado, segmento VII (posterosuperior derecho)",
+   "position_mm": [
+    -82.0,
+    128.0,
+    -20.0
+   ],
+   "size_mm": 20,
+   "size_text": "≈ 2 cm",
+   "hu_max": null,
+   "hu_mean": 5,
+   "hu_text": "≈ 5 UH (contenido líquido)",
+   "note": "Lesión redonda, de paredes finas y contenido líquido, sin tabiques ni realce. Aspecto de quiste simple, benigno y frecuente. EJEMPLO FICTICIO: dato inventado para demostrar la herramienta; no corresponde a ningún paciente.",
+   "source": "interpretacion_ia",
+   "callout": {
+    "offset_mm": [
+     -70,
+     20,
+     40
+    ]
+   },
+   "lesion": {
+    "kind": "quiste",
+    "dims_mm": [
+     10,
+     10,
+     10
+    ]
+   },
+   "evidence": [
+    {
+     "type": "ancla_3d",
+     "position_mm": [
+      -82.0,
+      128.0,
+      -20.0
+     ]
+    }
+   ],
+   "confidence": {
+    "level": "media",
+    "score": null
+   },
+   "suggested_actions": [
+    {
+     "id": "H1-A1",
+     "kind": "estudio",
+     "text": "Si el médico lo considera necesario, confirmar con ultrasonido (ejemplo ficticio).",
+     "review": {
+      "status": "propuesta",
+      "reviewer": null,
+      "fecha": null,
+      "nota": null
+     }
+    }
+   ],
+   "audit": [
+    {
+     "fecha": "2026-11-12T10:00:00-06:00",
+     "actor": "pipeline-demo",
+     "de": null,
+     "a": "propuesta",
+     "nota": "Alta de ejemplo (dato ficticio)."
+    }
+   ],
+   "review": {
+    "status": "propuesta",
+    "reviewer": null,
+    "fecha": null,
+    "nota": null
+   }
+  },
+  {
+   "id": "H2",
+   "type": "nodulo_pulmonar",
+   "title": "Nódulo pulmonar sólido (ejemplo ficticio)",
+   "organ": "pulmon_izquierdo",
+   "location": "Pulmón izquierdo, lóbulo inferior",
+   "position_mm": [
+    100.0,
+    144.0,
+    -16.0
+   ],
+   "size_mm": 6,
+   "size_text": "≈ 6 mm",
+   "hu_max": null,
+   "hu_mean": 25,
+   "hu_text": "≈ 25 UH (sólido)",
+   "note": "Nódulo sólido, bien definido, de ≈ 6 mm. Un nódulo pequeño suele vigilarse según el riesgo del paciente; el médico decide el seguimiento. EJEMPLO FICTICIO: dato inventado para demostrar la herramienta; no corresponde a ningún paciente.",
+   "source": "interpretacion_ia",
+   "callout": {
+    "offset_mm": [
+     70,
+     20,
+     40
+    ]
+   },
+   "lesion": {
+    "kind": "nodulo",
+    "dims_mm": [
+     3,
+     3,
+     3
+    ]
+   },
+   "evidence": [
+    {
+     "type": "ancla_3d",
+     "position_mm": [
+      100.0,
+      144.0,
+      -16.0
+     ]
+    }
+   ],
+   "confidence": {
+    "level": "baja",
+    "score": null
+   },
+   "suggested_actions": [
+    {
+     "id": "H2-A1",
+     "kind": "seguimiento",
+     "text": "Valorar seguimiento por imagen según el riesgo del paciente, a criterio del médico (ejemplo ficticio).",
+     "review": {
+      "status": "propuesta",
+      "reviewer": null,
+      "fecha": null,
+      "nota": null
+     }
+    }
+   ],
+   "audit": [
+    {
+     "fecha": "2026-11-12T10:00:00-06:00",
+     "actor": "pipeline-demo",
+     "de": null,
+     "a": "propuesta",
+     "nota": "Alta de ejemplo (dato ficticio)."
+    }
+   ],
+   "review": {
+    "status": "propuesta",
+    "reviewer": null,
+    "fecha": null,
+    "nota": null
+   }
+  }
+ ],
+ "organ_notes": [
+  {
+   "organ": "bazo",
+   "status": "sin_hallazgos",
+   "text": "Sin hallazgos relevantes (ejemplo).",
+   "review": {
+    "status": "propuesta",
+    "reviewer": null,
+    "fecha": null,
+    "nota": null
+   }
+  },
+  {
+   "organ": "pancreas",
+   "status": "sin_hallazgos",
+   "text": "Sin hallazgos relevantes (ejemplo).",
+   "review": {
+    "status": "propuesta",
+    "reviewer": null,
+    "fecha": null,
+    "nota": null
+   }
+  },
+  {
+   "organ": "vesicula",
+   "status": "sin_hallazgos",
+   "text": "Sin hallazgos relevantes (ejemplo).",
+   "review": {
+    "status": "propuesta",
+    "reviewer": null,
+    "fecha": null,
+    "nota": null
+   }
+  },
+  {
+   "organ": "aorta",
+   "status": "sin_hallazgos",
+   "text": "Calibre conservado (ejemplo).",
+   "review": {
+    "status": "propuesta",
+    "reviewer": null,
+    "fecha": null,
+    "nota": null
+   }
+  },
+  {
+   "organ": "vejiga",
+   "status": "sin_hallazgos",
+   "text": "Sin hallazgos relevantes (ejemplo).",
+   "review": {
+    "status": "propuesta",
+    "reviewer": null,
+    "fecha": null,
+    "nota": null
+   }
+  },
+  {
+   "organ": "columna",
+   "status": "sin_hallazgos",
+   "text": "Sin alteraciones relevantes (ejemplo).",
+   "review": {
+    "status": "propuesta",
+    "reviewer": null,
+    "fecha": null,
+    "nota": null
+   }
+  }
+ ],
+ "review_points": [
+  {
+   "text": "Que un radiólogo emita el reporte oficial y confirme las dos propuestas de este ejemplo ficticio.",
+   "source": "interpretacion_ia",
+   "review": {
+    "status": "propuesta",
+    "reviewer": null,
+    "fecha": null,
+    "nota": null
+   }
+  },
+  {
+   "text": "Decidir el seguimiento del nódulo pulmonar de ≈ 6 mm según el riesgo del paciente (ejemplo ficticio).",
+   "source": "interpretacion_ia",
+   "review": {
+    "status": "propuesta",
+    "reviewer": null,
+    "fecha": null,
+    "nota": null
+   }
+  }
+ ],
+ "credits": {
+  "model": "Modelo anatómico de cuerpo entero derivado de BodyParts3D 4.0 (Database Center for Life Science, Japón), remallado y decimado para esta demo; no es un paciente real ni un estudio clínico. BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
+  "libs": [
+   "three.js r160 (MIT)",
+   "@google/model-viewer 3.5.0 (Apache-2.0)",
+   "BodyParts3D 4.0 (CC BY 4.0, Database Center for Life Science) para el modelo de ejemplo de cuerpo entero"
   ]
+ },
+ "schema_extension": "revision-clinica-1",
+ "clinical": {
+  "paciente": {
+   "nombre": "Paciente ficticio",
+   "sexo": "M",
+   "edad_anos": 40,
+   "fecha_nacimiento": null,
+   "identificadores": []
+  },
+  "consentimiento": {
+   "otorgado": true,
+   "fecha": "2026-11-12",
+   "nota": "Uso de este visor y expediente de apoyo, con cifrado local, para compartir propuestas de IA con el médico tratante. No sustituye consentimiento de un procedimiento clínico. (Ejemplo.)"
+  },
+  "antecedentes": [
+   {
+    "id": "A1",
+    "text": "Sin antecedentes relevantes en este ejemplo.",
+    "review": {
+     "status": "propuesta",
+     "reviewer": null,
+     "fecha": null,
+     "nota": null
+    }
+   }
+  ],
+  "alergias": [],
+  "medicacion": [],
+  "estudios": [
+   {
+    "id": "est-tc-ejemplo",
+    "modalidad": "CT",
+    "descripcion": "TC simple de abdomen sintética (modelo genérico).",
+    "fecha": null,
+    "case_id": "EJEMPLO-001"
+   }
+  ],
+  "laboratorios": [
+   {
+    "id": "lab-hb",
+    "nombre": "Hemoglobina",
+    "valor": "14.8",
+    "unidad": "g/dL",
+    "rango": {
+     "min": 13.0,
+     "max": 17.0,
+     "texto": "13.0–17.0"
+    },
+    "loinc": "718-7",
+    "flag": "normal",
+    "fecha": null,
+    "documento_id": "lab-demo",
+    "review": {
+     "status": "propuesta",
+     "reviewer": null,
+     "fecha": null,
+     "nota": "Valor ficticio de ejemplo."
+    }
+   },
+   {
+    "id": "lab-glu",
+    "nombre": "Glucosa en ayuno",
+    "valor": "92",
+    "unidad": "mg/dL",
+    "rango": {
+     "min": 70,
+     "max": 99,
+     "texto": "70–99"
+    },
+    "loinc": "1558-6",
+    "flag": "normal",
+    "fecha": null,
+    "documento_id": "lab-demo",
+    "review": {
+     "status": "propuesta",
+     "reviewer": null,
+     "fecha": null,
+     "nota": "Valor ficticio de ejemplo."
+    }
+   },
+   {
+    "id": "lab-alt",
+    "nombre": "ALT",
+    "valor": "24",
+    "unidad": "U/L",
+    "rango": {
+     "min": 7,
+     "max": 55,
+     "texto": "7–55"
+    },
+    "loinc": "1742-6",
+    "flag": "normal",
+    "fecha": null,
+    "documento_id": "lab-demo",
+    "review": {
+     "status": "propuesta",
+     "reviewer": null,
+     "fecha": null,
+     "nota": "Valor ficticio de ejemplo."
+    }
+   }
+  ]
+ },
+ "limitations": [
+  "El modelo de ejemplo es un atlas anatómico de cuerpo entero (BodyParts3D 4.0, CC BY 4.0), decimado para la web; no reproduce la anatomía de un paciente.",
+  "BodyParts3D 4.0 no incluye pelvis renal ni cálices; las capas colector_* del boceto anterior se omitieron en lugar de inventar geometría.",
+  "No hay malla de grasa visceral en el atlas de origen; esa capa se omitió."
+ ]
 }

@@ -87,7 +87,7 @@ with sync_playwright() as p:
     pg.screenshot(path=f'{P}real_9_ficha_organo_{suf}.png'); pg.keyboard.press('Escape'); pg.evaluate("document.getElementById('modal').hidden=true")
     # revisión clínica (rama ia-medica) sobre el caso real + enlace hallazgo -> lectura
     st_ = pg.evaluate("Object.fromEntries(viewer.findings.map(f=>[f.id,f.review?.status||null]))")
-    check(st_.get('H6') == 'descartada' and st_.get('H8') == 'propuesta' and len(st_) == 9, f'7a. revisión: H6 descartada con nota, H8 y demás propuesta -> {st_}')
+    check(st_.get('H6') == 'descartada' and st_.get('H8') == 'propuesta' and len(st_) == 12 and all(st_.get(k) == 'propuesta' for k in ('H10', 'H11', 'H12')), f'7a. revisión: H6 descartada con nota, H8 y demás propuesta -> {st_}')
     h6n = pg.evaluate("viewer.findings.find(f=>f.id==='H6').review.nota || ''"); check('costilla' in h6n.lower(), '7b. H6 descartada con nota: punta de la costilla flotante (no calcificación)')
     open_tab(pg, 'findings'); pg.wait_for_timeout(500); pg.evaluate("document.querySelector('[data-f=H8]')?.click()"); pg.wait_for_timeout(500)
     check(pg.locator('[data-freading="H8"]').count() == 1, '7c. el hallazgo H8 enlaza a su lectura del urólogo'); pg.screenshot(path=f'{P}real_7_revision_{suf}.png')
@@ -95,6 +95,19 @@ with sync_playwright() as p:
     ru = pg.evaluate("window.__atlas.caseData().reading_unmapped.map(r=>r.estado)"); check(all(x in ('normal', 'no_evaluable', 'variante') for x in ru) and len(ru) <= 20, f'7e. lecturas sin capa 3D: {len(ru)} (solo las sin estructura real)')
     open_tab(pg, 'layers'); pg.wait_for_timeout(400)
     check('no evaluable en esta tc' in pg.inner_text('#tab-layers').lower() and 'revisado: sin hallazgo' in pg.inner_text('#tab-layers').lower(), '7f. Capas: secciones «No evaluable en esta TC» y «Revisado: sin hallazgo»')
+    # vía urinaria completa (solo estructuras observadas/probables; nada interpolado)
+    ids_ = pg.evaluate("[...viewer.organs.keys()]"); need = ['vejiga', 'prostata', 'ureter_der', 'ureter_izq', 'pelvis_renal_der', 'pelvis_renal_izq', 'foco_dudoso_renal_der', 'calcificaciones_prostata', 'calcificacion_periprostatica_der']
+    check(all(k in ids_ for k in need) and not any(re.search('interpol|estimad|uretra|aprox_', k) for k in ids_), f'8a. capas de vía urinaria presentes ({len(need)}) y ninguna interpolada/estimada/uretra')
+    nodes_ = pg.evaluate("(async()=>{const r=[];viewer.model.traverse(o=>{if(o.name)r.push(o.name)});return r})()")
+    check(not any(re.search('interpol|estimad|uretra', n_) for n_ in nodes_), '8b. ninguna malla interpolada/estimada/uretra en la escena 3D')
+    kid = pg.evaluate("window.__atlas.caseData().metrics.map(m=>m.label+'='+m.value)"); check(any('146' in x for x in kid) and any('172' in x for x in kid) and any('194' in x for x in kid), f'8c. volúmenes de la vía urinaria: {kid}')
+    open_tab(pg, 'layers'); pg.wait_for_timeout(300); txt_ = pg.inner_text('#tab-layers').lower()
+    check('conf. alta' in txt_ and 'probable · conf. media-baja' in txt_, '8d. confianza por estructura visible en Capas (alta / probable media-baja)')
+    ur = pg.evaluate("viewer.organs.get('ureter_der').def.reading?.[0]"); check(ur and ur['estado'] == 'parcial' and 'uretra' in ur['nota'].lower() and 'no se ve' in ur['nota'].lower(), '8e. lectura de uréteres: parcialmente observados; tramo bajo y uretra no visibles')
+    open_tab(pg, 'findings'); pg.wait_for_timeout(300); check('acuda a urgencias' in pg.inner_text('#tab-findings'), '8f. alerta de urgencia visible en Hallazgos')
+    pg.screenshot(path=f'{P}real_8_alerta_hallazgos_{suf}.png')
+    open_tab(pg, 'layers'); pg.evaluate("for (const k of ['rinon_derecho','rinon_izquierdo','vejiga','prostata','ureter_der','ureter_izq','pelvis_renal_der','pelvis_renal_izq','calculos_derecho','calculos_izquierdo','foco_dudoso_renal_der','calcificaciones_prostata','calcificacion_periprostatica_der']) viewer.setOrganVisible(k,true); viewer.resetView()"); pg.wait_for_timeout(2500)
+    pg.screenshot(path=f'{P}real_8_via_urinaria_{suf}.png')
     ANAT = "for (const s of ['digestivo','urinario','vascular','cardiaco','respiratorio','muscular','nervioso','oseo']) viewer.setSystemVisible(s,true); viewer.setOrganVisible('huesos',false); for (const id of ['grasa_subcutanea','grasa_visceral','piel']) viewer.setOrganVisible(id,false); viewer.showTour?.(); viewer.resetView()"
     pg.evaluate(ANAT); pg.wait_for_timeout(2500); pg.screenshot(path=f'{P}real_9_anatomia_completa_{suf}.png')
     pg.evaluate("viewer.setMode('holo')"); pg.wait_for_timeout(1500); pg.screenshot(path=f'{P}real_9_anatomia_holografica_{suf}.png'); pg.evaluate("viewer.setMode('real')")

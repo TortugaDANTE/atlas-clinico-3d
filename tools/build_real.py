@@ -117,6 +117,24 @@ assert psub[_mx] == 356 and plab[_mx] > 0
 meshes['calcificacion_pancreatica'] = mask_mesh(plab == plab[_mx], pz0, pr0, pc0, smooth=0.6, level=0.3)
 H9_VOX = int((plab == plab[_mx]).sum())
 
+# --- vía urinaria completa (urólogo: /workspace/tomo/modelo3d/via_urinaria; mismo sistema de coordenadas que los STL previos -> to_app) ---
+VU = f'{SRC}/modelo3d/via_urinaria'; vload = lambda n: trimesh.load(f'{VU}/{n}.stl')
+meshes['rinon_derecho'] = prep(vload('rinon_derecho'), smooth=4, target=60000)      # segmentación más completa (146 mL / 172 mL)
+meshes['rinon_izquierdo'] = prep(vload('rinon_izquierdo'), smooth=4, target=60000)
+meshes['vejiga'] = prep(vload('vejiga'), smooth=3, target=40000)
+meshes['prostata'] = prep(vload('prostata'), smooth=3, target=30000)
+meshes['pelvis_renal_der'] = prep(vload('pelvis_renal_der_probable')); meshes['pelvis_renal_izq'] = prep(vload('pelvis_renal_izq_probable'))
+meshes['ureter_der'] = prep(vload('ureter_der_observado')); meshes['ureter_izq'] = prep(vload('ureter_izq_observado'))
+meshes['calcificaciones_prostata'] = prep(vload('calcificaciones_prostata')); meshes['calcificacion_periprostatica_der'] = prep(vload('calcificacion_periprostatica_der'))
+# foco dudoso (corte 350, 2 vóxeles, 191 UH): no está en el STL; se malla directamente de los vóxeles reales (>150 UH) de la TC
+fz0, fr0, fc0 = 342, 325, 167; fsub = np.asarray(v[fz0:359, fr0:342, fc0:184]).astype(np.float32); flab, fn = ndi.label(fsub > 150, structure=np.ones((3, 3, 3)))
+fl = flab[350 - fz0, 333 - fr0, 175 - fc0]
+if fl == 0:
+    fi_ = np.argwhere(flab > 0); fk = np.argmin(np.linalg.norm((fi_ - [350 - fz0, 333 - fr0, 175 - fc0]) * [1, SP, SP], axis=1)); fl = flab[tuple(fi_[fk])]
+FOCO_VOX = int((flab == fl).sum()); FOCO_HU = int(fsub[flab == fl].max()); print('foco dudoso: vóxeles', FOCO_VOX, 'HU máx', FOCO_HU)
+assert FOCO_VOX <= 6 and 185 <= FOCO_HU <= 195, 'el foco dudoso no coincide con la lectura (2 vóxeles, 191 UH)'
+meshes['foco_dudoso_renal_der'] = mask_mesh(flab == fl, fz0, fr0, fc0, smooth=0.6, level=0.3)
+
 # --- hallazgos: posiciones a partir de los índices reportados (verificadas contra el volumen) ---
 def peaks(mask, a, b, thr=300):
     sub = np.asarray(v[a:b + 1]); m = ndi.binary_dilation(np.asarray(mask[a:b + 1]).astype(bool), iterations=3)
@@ -155,13 +173,21 @@ findings += [
  f('H9', 'Foco cálcico peripancreático / duodenal', 'calcificacion_pancreatica', 'Región de la cabeza del páncreas / bulbo duodenal · corte 402, fila 256, columna 235', vox2app(402, 256, 235), 3, '≈ 3 mm', 356, '≈ 356 UH máx.',
    'Foco puntiforme de origen incierto (confianza media): puede ser un ganglio calcificado, una calcificación vascular o un resto en el bulbo duodenal. Sin relevancia clínica evidente; valorar si hay síntomas. ' + NB, 402, [70, 10, 50], type='calcificacion_extrarrenal'),
 ]
+findings += [
+ f('H10', 'Foco denso dudoso en el seno renal derecho', 'foco_dudoso_renal_der', 'Seno renal derecho · corte 350, fila 333, columna 175 (2 vóxeles)', vox2app(350, 333, 175), 1.5, '≈ 1–2 mm (2 vóxeles)', 191, '≈ 191 UH máx.',
+   'Foco de solo 2 vóxeles a 191 UH junto a los cálculos del riñón derecho: dudoso (confianza baja), demasiado pequeño para confirmarse como lito. ' + NB, 350, [-70, 30, 40], type='litiasis_renal', confidence={'level': 'baja', 'score': None}),
+ f('H11', 'Microcalcificaciones de la próstata (2)', 'calcificaciones_prostata', 'Próstata · cortes 121 (fila 313, col. 257) y 127 (fila 308, col. 255)', vox2app(124, 310, 256), 1.5, '1–2 mm cada una', 329, '329 y 228 UH máx.',
+   'Dos microcalcificaciones puntiformes de 1–2 mm dentro de la próstata (cortes 121 y 127): hallazgo benigno frecuente. ' + NB, 121, [70, -10, 40], type='calcificacion_extrarrenal', confidence={'level': 'media', 'score': None}),
+ f('H12', 'Punto calcificado periprostático derecho', 'calcificacion_periprostatica_der', 'Borde anterior derecho de la próstata / músculo obturador · corte 121, fila 291, columna 229', vox2app(121, 291, 229), 2, '≈ 2 mm', 270, '≈ 270 UH máx.',
+   'Punto de ≈ 2 mm de significado incierto (posible flebolito diminuto; confianza baja). ' + NB, 121, [-70, -10, 40], type='calcificacion_extrarrenal', confidence={'level': 'baja', 'score': None}),
+]
 with open(f'{PRIV}/positions_check.json', 'w') as fh: json.dump({'A': A, 'B1': B1, 'B2': B2, 'L': LL, 'x_center_vox': xc.tolist(), 'x_ext_mm': x_ext, 'x_hu': x_hu, 'wall_ext_mm': wall_ext, 'wall_hu': wall_hu, 'heart': {'z': heart_z, 'hu': heart_hu, 'len_mm': round(heart_len, 1), 'center_vox': heart_c.tolist()}, 'gallbladder': {'ml': round(gb_ml, 1), 'ext_mm': gb_ext, 'hu_mean_p5_p95': gb_hu, 'core_hu': gb_core_hu, 'center_vox': gb_c.tolist()}, 'spine': spine_levels}, fh)
 
 # --- verificación: ¿caen sobre las mallas? ---
 chk = []
 def nearest(m, p): return float(np.min(np.linalg.norm(np.asarray(m.vertices) - p, axis=1)))
 def inside_mask(mask, z, r, c): return bool(np.asarray(mask[z, r, c]))
-host_mesh = {'H7': 'vesicula', 'H9': 'calcificacion_pancreatica', 'H8': 'calcificacion_cardiaca', 'H1': 'calculos_derecho', 'H2': 'calculos_derecho', 'H3': 'calculos_derecho', 'H4': 'calculos_izquierdo', 'H5': 'calcificacion_extrarrenal', 'H6': 'calcificacion_pared'}
+host_mesh = {'H10': 'foco_dudoso_renal_der', 'H11': 'calcificaciones_prostata', 'H12': 'calcificacion_periprostatica_der', 'H7': 'vesicula', 'H9': 'calcificacion_pancreatica', 'H8': 'calcificacion_cardiaca', 'H1': 'calculos_derecho', 'H2': 'calculos_derecho', 'H3': 'calculos_derecho', 'H4': 'calculos_izquierdo', 'H5': 'calcificacion_extrarrenal', 'H6': 'calcificacion_pared'}
 vox = {'H1': A, 'H2': B1, 'H3': B2, 'H4': LL}
 for fd in findings:
     p = np.array(fd['position_mm']); d = nearest(meshes[host_mesh[fd['id']]], p)
@@ -209,6 +235,16 @@ organs = [
  org('calcificacion_pancreatica', 'Foco cálcico peripancreático', 'hallazgos', 'calc', '#f3eee0', [30, 0, 60]),
  org('vesicula', 'Vesícula biliar', 'digestivo', 'gall', '#7fa84a', [-70, 0, 30]),
  org('calcificacion_cardiaca', 'Calcificación cardíaca', 'hallazgos', 'calc', '#f3eee0', [60, 0, 40]),
+ # vía urinaria (urólogo, IA, segmentación real de la TC); confianza y origen por estructura
+ org('vejiga', 'Vejiga', 'urinario', 'bladder', '#cf8c8a', [0, 0, 60], confidence='alta', origin='observado', default_visible=False),
+ org('prostata', 'Próstata', 'urinario', 'bladder', '#c47a78', [10, 0, -60], confidence='media-alta', origin='observado', default_visible=False),
+ org('ureter_der', 'Uréter derecho (tramo observado, cortes 357→323)', 'urinario', 'bladder', '#d9b36a', [-95, 0, -40], confidence='alta (media en los extremos)', origin='observado'),
+ org('ureter_izq', 'Uréter izquierdo (tramo observado, cortes 350→323)', 'urinario', 'bladder', '#d9b36a', [95, 0, -40], confidence='alta (media en los extremos)', origin='observado'),
+ org('pelvis_renal_der', 'Pelvis renal derecha (probable)', 'urinario', 'bladder', '#c9a066', [-95, 0, -40], confidence='media-baja', origin='probable', follows='rinon_derecho'),
+ org('pelvis_renal_izq', 'Pelvis renal izquierda (probable)', 'urinario', 'bladder', '#c9a066', [95, 0, -40], confidence='media-baja', origin='probable', follows='rinon_izquierdo'),
+ org('foco_dudoso_renal_der', 'Foco denso dudoso, riñón derecho', 'hallazgos', 'calc', '#f3eee0', [-95, 0, -40], confidence='baja', origin='observado', follows='rinon_derecho'),
+ org('calcificaciones_prostata', 'Microcalcificaciones de la próstata', 'hallazgos', 'calc', '#f3eee0', [10, 0, -60], confidence='media', origin='observado', default_visible=False),
+ org('calcificacion_periprostatica_der', 'Punto periprostático derecho', 'hallazgos', 'calc', '#f3eee0', [10, 0, -60], confidence='baja', origin='observado', default_visible=False),
 ]
 # Datos de identidad: viven solo en un archivo privado fuera del repo y entran únicamente al payload cifrado
 IDENT = json.load(open(f'{PRIV}/identity.json'))
@@ -226,8 +262,10 @@ case = {
  'assets': {'model.glb': 'm.bin', 'volume.bin.gz': 'v.bin'},
  'findings': findings,
  'metrics': [
-   {'label': 'Volumen renal derecho', 'value': '≈ 142 mL', 'note': 'segmentación aproximada; puede incluir parte del borde del hígado'},
-   {'label': 'Volumen renal izquierdo', 'value': '≈ 132 mL', 'note': 'segmentación aproximada'}],
+   {'label': 'Volumen renal derecho', 'value': '≈ 146 mL', 'note': 'segmentación del parénquima (confianza alta); el seno renal queda fuera'},
+   {'label': 'Volumen renal izquierdo', 'value': '≈ 172 mL', 'note': 'segmentación del parénquima (confianza alta); el seno renal queda fuera'},
+   {'label': 'Vejiga', 'value': '≈ 194 mL', 'note': 'confianza alta; contenido ≈ 22 UH (inespecífico)'},
+   {'label': 'Próstata', 'value': '≈ 35 mL', 'note': 'volumen automático (confianza media-alta); puede incluir el borde de las vesículas seminales'}],
  'organ_notes': [
    {'organ': 'higado', 'label': 'Hígado', 'status': 'sin_hallazgos', 'text': 'Unos 58 UH, sin esteatosis. Sin alteraciones relevantes (interpretación por IA).'},
    {'organ': 'bazo', 'label': 'Bazo', 'status': 'sin_hallazgos', 'text': NOTE_OK},

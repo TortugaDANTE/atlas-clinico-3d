@@ -73,7 +73,21 @@ if os.path.exists(AN):
     case['credits']['libs'] = case['credits'].get('libs', []) + ['TotalSegmentator (Wasserthal et al., Apache-2.0) para la segmentación automática; resultados aproximados']
     RJ = f'{PRIV}/anatomy/reading.json'   # lectura órgano por órgano (urólogo, IA) adjunta a cada capa 3D
     if os.path.exists(RJ):
-        items = json.load(open(RJ))['items']; keep = ['organo', 'estado', 'estado_texto', 'confianza', 'cortes', 'punto', 'punto_mm', 'tamano', 'uh_media', 'uh_desv', 'uh_fuente', 'nota']
+        items = json.load(open(RJ))['items']
+        # vía urinaria (urólogo): los uréteres pasan a «parcialmente observados»; pelvis renal y vesículas seminales con su nueva nota; lecturas ya enlazadas a las nuevas capas
+        for e in items:
+            o_ = e['organo']
+            if o_.startswith('Uréteres'):
+                e['estado'] = 'parcial'; e['capas'] = ['ureter_der', 'ureter_izq']; e['confianza'] = 'alta en el tramo observado; baja en el resto'
+                e['nota'] = ('Parcialmente observados: derecho cortes 357→323 e izquierdo 350→323 (calibre ≈ 4–4.5 mm, ≈ 22–26 UH, no dilatados; confianza alta en el tramo medio). '
+                             'Entre los cortes ≈ 322 y 143 y en la unión ureterovesical el uréter NO se ve (se aplana contra el psoas y la cava y se pierde entre los vasos pélvicos): ese tramo no se dibuja ni se aproxima, '
+                             'y allí no se descartó por completo un lito de baja densidad. Tampoco se ve la uretra en esta TC (no se dibuja). Si hay síntomas: ultrasonido renal/vesical y/o TC con protocolo de litiasis.')
+            elif 'pelvis renal derecha' in o_: e['capas'] = ['pelvis_renal_der', 'rinon_derecho']; e['confianza'] = 'media-baja'
+            elif 'pelvis renal izquierda' in o_: e['capas'] = ['pelvis_renal_izq', 'rinon_izquierdo']; e['confianza'] = 'media-baja'
+            elif o_.startswith('Vesículas seminales'): e['nota'] = (e.get('nota') or '') + ' Nota: la máscara automática de la próstata puede incluir el borde de las vesículas seminales (cortes 134–140); no se dibujan como estructura propia.'
+            elif o_.startswith('Vejiga'): e['confianza'] = 'alta'
+            elif o_.startswith('Próstata'): e['confianza'] = 'media-alta'
+        keep = ['organo', 'estado', 'estado_texto', 'confianza', 'cortes', 'punto', 'punto_mm', 'tamano', 'uh_media', 'uh_desv', 'uh_fuente', 'nota']
         slim = lambda e: {**{k: e.get(k) for k in keep}, 'verif': {'dentro': e['comprobacion'].get('dentro_de_segmentacion'), 'dist_mm': e['comprobacion'].get('distancia_mm_a_segmentacion'), 'hu': e['comprobacion'].get('hu_en_punto')}}
         byorg = {}
         for e in items:
@@ -86,6 +100,7 @@ if os.path.exists(AN):
             pre = FR.get(f_['id']); rr = [slim(e) for e in items if pre and e['organo'].startswith(pre)]
             if rr: f_['reading'] = rr
         case['organ_notes'] = [{'organ': (e['capas'] or [''])[0], 'label': e['organo'], 'status': 'sin_hallazgos', 'text': (e.get('nota') or '')[:230] + ('…' if len(e.get('nota') or '') > 230 else '')} for e in items if e['estado'] in ('normal', 'variante')]
+    case['safety_alert'] = 'Si hay fiebre, dolor intenso de costado, sangre en la orina o no puede orinar, acuda a urgencias.'
     case['anatomy'] = {'segmentation': f'TotalSegmentator (modelo total, {RES})', 'structures': len(an['organs']), 'checks': an.get('checks'), 'fat_ml': an.get('fat_ml')}
 for nm, data in IMGS.items(): enc(nm, data)
 enc('ck.bin', b'atlas-clinico-3d:case-ok'); enc('c.bin', json.dumps(case, ensure_ascii=False).encode()); enc('m.bin', rd(f'{PRIV}/model.glb')); enc('v.bin', rd(f'{PRIV}/volume.bin.gz'))
