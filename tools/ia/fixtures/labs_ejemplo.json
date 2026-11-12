@@ -1,0 +1,11 @@
+{
+  "analytes": [
+    {"nombre": "Creatinina", "valor": "0.90", "unidad": "mg/dL"},
+    {"nombre": "BUN", "valor": "15", "unidad": "mg/dL"},
+    {"nombre": "Potasio", "valor": "6.3", "unidad": "mmol/L"},
+    {"nombre": "pH urinario", "valor": "5"},
+    {"nombre": "Calcio sérico", "valor": null, "unidad": "mg/dL"},
+    {"nombre": "Glucosa", "valor": "88", "unidad": "mg/dL"},
+    {"nombre": "Hemoglobina", "valor": "13.5", "unidad": "g/dL"}
+  ]
+}
