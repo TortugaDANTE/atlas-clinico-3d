@@ -45,7 +45,7 @@ function renderLayers() {
   let h = `<div class="glob">${g('markers', 'Marcadores de hallazgos', viewer.markersOn)}${g('labels', 'Etiquetas de anomalías (infografías)', viewer.labelsOn)}${g('lesions', 'Lesiones / calcificaciones en 3D', viewer.lesionsOn)}${g('see', 'Ver interior del órgano aislado', viewer.seeThrough)}</div>`;
   if ([...viewer.organs.values()].some(o => o.def.auto)) h += '<p class="fine aprox-note"><b>aprox.</b> = segmentación automática (TotalSegmentator), aproximada: sirve para explorar la anatomía, no es una medición ni un diagnóstico. Las estructuras nuevas inician ocultas; enciéndelas por sistema o una por una.</p>';
   for (const sys of SYS_ORDER) {
-    const list = [...viewer.organs.values()].filter(o => o.system === sys && !o.follows && !o.def.hidden_in_list && !o.slice_only);
+    const list = [...viewer.organs.values()].filter(o => o.system === sys && (!o.follows || o.def.confidence) && !o.def.hidden_in_list && !o.slice_only);
     if (!list.length) continue;
     const allOn = list.every(o => o.visible), anyOn = list.some(o => o.visible), auto = list.some(o => o.def.auto);
     if (!foldInit && list.length > 8) fold.add(sys);

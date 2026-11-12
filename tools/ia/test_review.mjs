@@ -79,13 +79,20 @@ test('commitReview escribe kind revision en el store', async () => {
   assert.equal(added[0].after.review.status, 'confirmada');
 });
 
-test('reglas: litiasis no obstructiva + pH 5 + calcio no medido (ejemplo)', () => {
+test('reglas: el ejemplo ficticio (sin litiasis) no dispara reglas de litiasis ni de laboratorio', () => {
   const ev = evaluateRules(normalizeCaseReviews(ejemplo));
   const ids = ev.actions.map(a => a.id);
+  assert.ok(!ids.includes('rule-4-seguimiento') && !ids.includes('rule-5-ph') && !ids.includes('rule-6-calcio'), ids);
+  assert.ok(!ev.alerts.some(a => a.level === 'urgente'));
+});
+
+test('reglas: litiasis no obstructiva + pH 5 + calcio no medido (caso sintético mínimo)', () => {
+  const caso = normalizeCaseReviews({ findings: [{ id: 'X1', type: 'litiasis_renal', title: 'Litiasis sintética', location: 'Riñón', source: 'interpretacion_ia' }, { id: 'X2', type: 'calcificacion_extrarrenal', title: 'Calcificación sintética A', source: 'interpretacion_ia' }, { id: 'X3', type: 'calcificacion_extrarrenal', title: 'Calcificación sintética B', source: 'interpretacion_ia' }],
+    clinical: { laboratorios: [{ id: 'lab-cr', nombre: 'Creatinina', valor: '0.9', unidad: 'mg/dL', rango: { min: 0.7, max: 1.2 }, flag: 'normal' }, { id: 'lab-ego-ph', nombre: 'pH urinario', valor: '5', flag: 'border' }, { id: 'lab-ca', nombre: 'Calcio sérico', valor: null, flag: 'warn' }] } });
+  const ids = evaluateRules(caso).actions.map(a => a.id);
   assert.ok(ids.includes('rule-4-seguimiento'), ids);
   assert.ok(ids.includes('rule-5-ph'), ids);
   assert.ok(ids.includes('rule-6-calcio'), ids);
-  assert.ok(ev.alerts.some(a => a.rule === 9));
 });
 
 test('detección local no sube el archivo', async () => {

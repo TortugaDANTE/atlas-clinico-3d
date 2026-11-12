@@ -20,7 +20,7 @@ for f in os.listdir(OUT): os.remove(f'{OUT}/{f}')
 def _mkwrap(u_, p_):
     us = secrets.token_bytes(16); kek = hashlib.pbkdf2_hmac('sha256', (u_ + '\0' + p_).encode('utf-8'), us, ITER, 32); iv_ = secrets.token_bytes(12)
     return {'salt': us.hex(), 'iterations': ITER, 'wrap': (iv_ + AESGCM(kek).encrypt(iv_, key, b'master|wrap1')).hex()}
-USERS = {'DANTE': pw}; _xf = os.environ.get('EXTRA_USERS_FILE', f'{PRIV}/extra_users.json')
+USERS = {'ADMIN': pw}; _xf = os.environ.get('EXTRA_USERS_FILE', f'{PRIV}/extra_users.json')
 if os.path.exists(_xf):
     assert (os.stat(_xf).st_mode & 0o077) == 0, 'EXTRA_USERS_FILE debe ser modo 600'
     for u_, p_ in json.load(open(_xf)).items():

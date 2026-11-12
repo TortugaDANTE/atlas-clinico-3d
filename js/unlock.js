@@ -1,6 +1,6 @@
 // Descifrado en el navegador (WebCrypto). Dos contraseñas:
 //  1) Acceso al SITIO (usuario + contraseña): cada usuario tiene su propia envoltura de la llave maestra (PBKDF2-SHA256, 1 M it., sal propia) en index.json;
-//     la llave maestra AES-256-GCM cifra TODO (demo incluida). No hay contraseñas ni nombres de usuario en archivos públicos. Usuario vacío = DANTE.
+//     la llave maestra AES-256-GCM cifra TODO (demo incluida). No hay contraseñas ni nombres de usuario en archivos públicos. Usuario vacío = ADMIN.
 //  2) Contraseña del CASO (primer nombre + primer apellido del paciente, normalizada): capa interior AES-256-GCM
 //     que cifra además los archivos del caso real (necesita las dos claves).
 // Formato de cada capa: iv(12) || ciphertext+tag(16); AAD = nombre del archivo + sufijo. Las contraseñas nunca salen del navegador.
@@ -10,7 +10,7 @@ const hex2u8 = h => Uint8Array.from(h.match(/../g).map(x => parseInt(x, 16)));
 const u82hex = u => Array.from(u, b => b.toString(16).padStart(2, '0')).join('');
 // Contraseña del sitio: NFC + sin espacios al inicio/fin (los teclados móviles suelen agregar un espacio); distingue mayúsculas/minúsculas
 export const normSite = s => s.normalize('NFC').trim();
-export const normUser = s => (s || '').normalize('NFC').trim().toUpperCase() || 'DANTE';
+export const normUser = s => (s || '').normalize('NFC').trim().toUpperCase() || 'ADMIN';
 // Limpieza de versiones anteriores que guardaban la clave en sessionStorage
 try { for (const k of Object.keys(sessionStorage)) if (k.startsWith('atlas-clinico-')) sessionStorage.removeItem(k); } catch (e) { }
 // Contraseña de caso: mayúsculas, sin acentos/diacríticos, espacios colapsados y recortados

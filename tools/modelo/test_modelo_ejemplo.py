@@ -7,7 +7,7 @@ import os, sys, time, json, threading, http.server, socketserver
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(os.environ.get('TEST_ROOT') or Path(__file__).resolve().parents[2])
 os.chdir(ROOT)
 PW = os.environ.get('AR_MEDICO_PASSWORD')
 if not PW:

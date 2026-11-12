@@ -87,13 +87,14 @@ with sync_playwright() as p:
     check('No coincide con el corte de ejemplo.' in pg.inner_text('#tab-findings'), '14. la nota de descarte queda en el expediente')
     pg.screenshot(path=str(PREV / 'ia_review_descartada.png'))
 
-    # dejar pendiente H3
-    pg.locator('[data-rev="pendiente"][data-fid="H3"]:not([data-aid])').first.click()
+    # dejar pendiente H1 (ya confirmada: el médico cambia de opinión)
+    pg.click('[data-f="H1"]'); pg.wait_for_timeout(300)
+    pg.locator('[data-rev="pendiente"][data-fid="H1"]:not([data-aid])').first.click()
     pg.wait_for_selector('#rnoteVal')
     pg.fill('#rnoteVal', 'Lo reviso en la siguiente consulta.')
     pg.click('#modalBody [data-act="ok"]')
     pg.wait_for_timeout(700)
-    check(pg.evaluate("viewer.findings.find(f=>f.id==='H3').review.status") == 'pendiente', '15. H3 pendiente')
+    check(pg.evaluate("viewer.findings.find(f=>f.id==='H1').review.status") == 'pendiente', '15. H1 pendiente')
     pg.screenshot(path=str(PREV / 'ia_review_pendiente.png'))
 
     # historial de H1 muestra revisión

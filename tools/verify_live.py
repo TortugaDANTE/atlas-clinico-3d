@@ -10,7 +10,7 @@ idx = json.loads(get('vault/index.json')); files = idx['cases']['c.bin']['files'
 bad = [f for f in set(files) if re.search(rb'glTF|"findings"|"position_mm"|"patient"|"organs"|"schema"|generic_abdomen|\x89PNG|JFIF', get('vault/' + f)[:30000])]
 check(not bad, f'vault: {len(set(files))} archivos .bin sin texto/estructura legible {bad or ""}')
 text = b''.join(get(p) for p in ['index.html', 'js/main.js', 'js/clinical.js', 'js/edit.js', 'js/unlock.js', 'js/pdf.js', 'css/style.css', 'robots.txt']) + json.dumps(idx).encode()
-check(not re.search(rb'(?i)jim.{1,2}nez|dante.jim|lectura_organos', text), 'sitio público (html/js/css/index): sin nombre del paciente ni datos del caso')
+_tok = '|'.join(re.escape(x) for x in CPW.split()).encode(); check(not re.search(rb'(?i)(' + _tok + rb')|lectura_organos', text), 'sitio público (html/js/css/index): sin nombre del paciente ni datos del caso')
 check(b'caso=protegido' not in get('js/main.js'), 'main.js ya no depende de ?caso=protegido')
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--ignore-gpu-blocklist'])
