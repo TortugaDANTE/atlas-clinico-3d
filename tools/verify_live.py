@@ -1,0 +1,44 @@
+"""Verificación de un sitio publicado/local (flujo nuevo: botón + contraseña del caso). Entorno: AR_MEDICO_PASSWORD, CASE_PASSWORD (no se imprimen).
+Uso: python3 tools/verify_live.py URL_BASE [phone]"""
+import os, re, sys, json, urllib.request
+from playwright.sync_api import sync_playwright
+B = sys.argv[1]; phone = len(sys.argv) > 2; PW = os.environ['AR_MEDICO_PASSWORD']; CPW = os.environ['CASE_PASSWORD']; suf = 'phone' if phone else 'desktop'
+get = lambda p: urllib.request.urlopen(urllib.request.Request(B + p, headers={'User-Agent': 'verify'})).read()
+res = []
+def check(c, m): res.append(bool(c)); print(('PASS ' if c else 'FAIL ') + m)
+idx = json.loads(get('vault/index.json')); files = idx['cases']['c.bin']['files'] + ['k.bin', 'd.bin', 'g.bin', 'ga.bin', 'c.bin', 'm.bin', 'v.bin']
+bad = [f for f in set(files) if re.search(rb'glTF|"findings"|"position_mm"|"patient"|"organs"|"schema"|generic_abdomen|\x89PNG|JFIF', get('vault/' + f)[:30000])]
+check(not bad, f'vault: {len(set(files))} archivos .bin sin texto/estructura legible {bad or ""}')
+text = b''.join(get(p) for p in ['index.html', 'js/main.js', 'js/clinical.js', 'js/edit.js', 'js/unlock.js', 'js/pdf.js', 'css/style.css', 'robots.txt']) + json.dumps(idx).encode()
+check(not re.search(rb'(?i)jim.{1,2}nez|dante.jim|lectura_organos', text), 'sitio público (html/js/css/index): sin nombre del paciente ni datos del caso')
+check(b'caso=protegido' not in get('js/main.js'), 'main.js ya no depende de ?caso=protegido')
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--ignore-gpu-blocklist'])
+    kw = {'viewport': {'width': 390, 'height': 800}, 'device_scale_factor': 2, 'is_mobile': True, 'has_touch': True} if phone else {'viewport': {'width': 1280, 'height': 800}}
+    ctx = b.new_context(accept_downloads=True, **kw); pg = ctx.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+    pg.goto(B + '?caso=protegido#x'); pg.wait_for_selector('#gatePw')
+    check(pg.evaluate('location.search===""&&location.hash===""') and pg.evaluate("!window.viewer?.findings?.length"), 'gate sin datos; URL limpia aunque se abra con ?caso=protegido')
+    pg.fill('#gatePw', 'x' + PW[::-1]); pg.press('#gatePw', 'Enter'); pg.wait_for_selector('#gateMsg.err', timeout=60000); check('incorrecta' in pg.inner_text('#gateMsg'), 'contraseña del sitio incorrecta -> rechazada')
+    pg.fill('#gatePw', PW + '  '); pg.press('#gatePw', 'Enter'); pg.wait_for_function('window.__ready===true', timeout=120000)
+    check(pg.evaluate("window.__case")=='d.bin' and pg.locator('#btnLogout').is_visible(), 'contraseña del sitio -> ejemplo; botón Cerrar sesión visible')
+    pg.click('#btnLock'); pg.wait_for_selector('#gateTitle:has-text("Caso protegido")'); pg.fill('#gatePw', 'otro nombre'); pg.press('#gatePw', 'Enter'); pg.wait_for_selector('#gateMsg.err', timeout=60000)
+    check('Contraseña del caso incorrecta' in pg.inner_text('#gateMsg'), 'contraseña del caso incorrecta -> rechazada')
+    pg.fill('#gatePw', CPW.lower().replace(' ', '  ')); pg.press('#gatePw', 'Enter'); pg.wait_for_function("window.__case==='c.bin'", timeout=180000); pg.wait_for_timeout(2500)
+    st = pg.evaluate("({n:viewer.organs.size,auto:[...viewer.organs.values()].filter(o=>o.def.auto).length,read:[...viewer.organs.values()].filter(o=>o.def.reading).length,f:viewer.findings.map(f=>f.id),url:location.href,ls:Object.keys(localStorage).length,ss:Object.keys(sessionStorage).length})")
+    check(st['n'] >= 60 and st['auto'] >= 50 and 'H6' not in st['f'] and 'H9' in st['f'], f"caso real abierto con botón+contraseña: organos={st['n']} (automáticos {st['auto']}, con ficha {st['read']}), hallazgos={st['f']}")
+    check(st['url'].rstrip('/') == B.rstrip('/') and not st['ls'] and not st['ss'], 'URL limpia y sin localStorage/sessionStorage con el caso abierto')
+    pg.click('#mnav [data-sheet="clinic"]' if phone else '#leftTabs [data-tab="clinic"]')
+    pg.wait_for_timeout(1500); nf = pg.locator('#tab-clinic .ficha').count(); check(nf == 15, f'fichas clínicas: {nf}')
+    pg.evaluate("document.querySelectorAll('#tab-clinic img[data-img]').forEach(i=>i.loading='eager')"); pg.wait_for_timeout(3000)
+    ni = pg.evaluate("[...document.querySelectorAll('#tab-clinic img[data-img]')].filter(i=>i.naturalWidth>0).length"); tot = pg.locator('#tab-clinic img[data-img]').count(); check(ni == tot and tot >= 7, f'imágenes cifradas descifradas: {ni}/{tot}')
+    with pg.expect_download(timeout=90000) as dl: pg.click('#tab-clinic [data-pdf]')
+    f = dl.value; path = f'/workspace/_private_ar_medico/test_out/live_{suf}.pdf'; f.save_as(path); check(os.path.getsize(path) > 50000 and open(path, 'rb').read(5) == b'%PDF-', f'Exportar PDF descarga un PDF ({os.path.getsize(path)//1024} KB)')
+    pg.screenshot(path=f'/workspace/ar-medico/previews/live_clinicos_{suf}.png')
+    pg.evaluate("for (const s of ['digestivo','urinario','vascular','cardiaco','respiratorio','muscular','nervioso','oseo']) viewer.setSystemVisible(s,true); viewer.setOrganVisible('huesos',false); viewer.resetView()"); pg.wait_for_timeout(2500)
+    pg.screenshot(path=f'/workspace/ar-medico/previews/live_anatomia_{suf}.png')
+    pg.click('#btnLock'); pg.wait_for_function("window.__case==='d.bin'", timeout=60000); check(not pg.evaluate("document.getElementById('tabClinic').offsetParent") or phone, 'volver al ejemplo: sin pestaña Clínicos')
+    pg.click('#btnLogout'); pg.wait_for_selector('#gatePw'); check(pg.evaluate("!window.viewer?.findings?.length && !document.getElementById('gate').hidden"), 'Cerrar sesión -> pantalla de contraseña, sin datos en memoria')
+    real = [e for e in errs if 'favicon' not in e]; print('errores de consola:', real[:5] or 'ninguno'); check(not real, 'sin errores de consola')
+    b.close()
+print(f'\nRESULTADO {suf}: {sum(res)}/{len(res)} OK'); sys.exit(0 if all(res) else 1)

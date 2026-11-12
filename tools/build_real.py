@@ -55,7 +55,7 @@ comp = ndi.gaussian_filter((lab == l).astype(np.float32), 0.7); comp = np.pad(co
 vs, fs, ns, _ = measure.marching_cubes(comp, 0.35, spacing=(1.0, SP, SP))
 vs = vs - np.array([2.0, 2 * SP, 2 * SP]) + np.array([z0 - W, (r0 - W) * SP, (c0 - W) * SP])   # (z, fila*SP, col*SP)
 wall = trimesh.Trimesh(np.column_stack([vs[:, 2] - cx, vs[:, 0] - cz, -vs[:, 1] - cy]), fs[:, [0, 2, 1]], process=True)
-meshes['calcificacion_pared'] = wall
+# (corrección del urólogo) el foco de (354,302,95) NO es calcificación: es la punta de la costilla flotante derecha (hueso normal)
 idx = np.argwhere(lab == l); wall_ext = ((idx.max(0) - idx.min(0) + 1) * [1, SP, SP]).round(1).tolist()
 wall_hu = int(sub[lab == l].max())
 
@@ -68,15 +68,16 @@ def mask_mesh(mask, z_lo, r_lo, c_lo, smooth=0.8, level=0.35):
     return trimesh.Trimesh(np.column_stack([vs[:, 2] - cx, vs[:, 0] - cz, -vs[:, 1] - cy]), fs[:, [0, 2, 1]], process=True)
 
 # calcificación cardíaca (actualización 2): cortes 473-476, >250 UH, componente aislado cerca de (z474, fila 234, col 302)
-hz0, hr0, hc0 = 466, 215, 285
-hsub = np.asarray(v[hz0:484, hr0:255, hc0:325]).astype(np.float32); hlab, hn = ndi.label(hsub > 250, structure=np.ones((3, 3, 3)))
-hl = hlab[474 - hz0, 234 - hr0, 302 - hc0]
+hz0, hr0, hc0 = 466, 212, 268
+hsub = np.asarray(v[hz0:486, hr0:258, hc0:325]).astype(np.float32); hlab, hn = ndi.label(hsub > 200, structure=np.ones((3, 3, 3)))
+hl = hlab[474 - hz0, 234 - hr0, 305 - hc0]
 if hl == 0:  # el vóxel exacto puede quedar fuera: tomar el componente más cercano
-    hi_ = np.argwhere(hlab > 0); k = np.argmin(np.linalg.norm((hi_ - [474 - hz0, 234 - hr0, 302 - hc0]) * [1, SP, SP], axis=1)); hl = hlab[tuple(hi_[k])]
-hcomp = hlab == hl; hidx = np.argwhere(hcomp); assert 40 < len(hidx) < 400
+    hi_ = np.argwhere(hlab > 0); k = np.argmin(np.linalg.norm((hi_ - [474 - hz0, 234 - hr0, 305 - hc0]) * [1, SP, SP], axis=1)); hl = hlab[tuple(hi_[k])]
+hcomp = hlab == hl; hidx = np.argwhere(hcomp); assert 100 < len(hidx) < 600, len(hidx)
 heart_hu = int(hsub[hcomp].max()); hpk = np.argwhere(hsub == heart_hu); hpk = hpk[hcomp[tuple(hpk.T)]][0]
 hpts = hidx * [1, SP, SP]; _, _, hvt = np.linalg.svd(hpts - hpts.mean(0), full_matrices=False); heart_len = float(np.ptp((hpts - hpts.mean(0)) @ hvt[0]))
-heart_c = hidx.mean(0) + [hz0, hr0, hc0]; heart_z = (int(hidx[:, 0].min() + hz0), int(hidx[:, 0].max() + hz0))
+hk = np.argmin(np.linalg.norm((hidx + [hz0, hr0, hc0] - [474, 234, 305]) * [1, SP, SP], axis=1)); heart_c = hidx[hk] + [hz0, hr0, hc0]   # voxel de la calcificación más cercano al ancla del urólogo (474,234,305)
+heart_end = (np.array([472, 229, 314]), np.array([478, 247, 280])); heart_path = float(np.linalg.norm((heart_end[1] - heart_end[0]) * [1, SP, SP])); heart_z = (int(hidx[:, 0].min() + hz0), int(hidx[:, 0].max() + hz0))
 meshes['calcificacion_cardiaca'] = mask_mesh(hcomp, hz0, hr0, hc0, smooth=0.6, level=0.3)
 
 # vesícula biliar (actualización 2): serie 2, cortes ≈380-414, filas ≈206-260, columnas ≈144-186; contenido 12-20 UH (bilis); componente conectado de 0-32 UH
@@ -105,7 +106,12 @@ for zz in range(250, 552):
     if best: cent[zz] = best; prev = best
 def spine_pos(zc):
     k = min(cent, key=lambda q: abs(q - zc)); return vox2app(zc, cent[k][0], cent[k][1])
-spine_levels = [dict(label=n_, z_slice=zc, hu_trabecular=hu_, position_mm=[round(p, 2) for p in spine_pos(zc)]) for n_, zc, hu_ in SPINE]
+_SL = '/workspace/_private_ar_medico/anatomy/spine_levels.json'
+spine_levels = json.load(open(_SL)) if os.path.exists(_SL) else [dict(label=n_, z_slice=zc, hu_trabecular=hu_, position_mm=[round(p, 2) for p in spine_pos(zc)]) for n_, zc, hu_ in SPINE]
+
+# foco cálcico peripancreático/duodenal (lectura del urólogo, 402/256/235): esfera de ~3 mm sobre el voxel (356 UH)
+_ic = trimesh.creation.icosphere(subdivisions=2, radius=1.6); _ic.apply_translation(vox2app(402, 256, 235)); meshes['calcificacion_pancreatica'] = _ic
+assert int(np.asarray(v[401:404, 255:258, 234:237]).max()) == 356
 
 # --- hallazgos: posiciones a partir de los índices reportados (verificadas contra el volumen) ---
 def peaks(mask, a, b, thr=300):
@@ -129,20 +135,21 @@ def f(id, title, organ, loc, pos, size, size_text, hu, hu_text, note, sl, off, *
     d.update(kw); return d
 NB = 'Interpretación por IA de las imágenes; sin reporte radiológico oficial. Medidas aproximadas.'
 findings = [
- f('H1', 'Cálculo renal derecho · foco A', 'rinon_derecho', 'Riñón derecho (cáliz no precisado) · corte 360', vox2app(*A[:3]), 2.5, '≈ 2–3 mm', 620, '≈ 620 UH máx.', 'No obstructivo; sin hidronefrosis. ' + NB, 360, [-70, 18, 40]),
- f('H2', 'Cálculo renal derecho · foco B (corte 384)', 'rinon_derecho', 'Riñón derecho (cáliz no precisado) · corte 384', vox2app(*B1[:3]), 3.5, '≈ 3.5 mm', 460, '≈ 460 UH máx.', 'Los focos B (cortes 384 y 390, separados ≈ 6 mm) pueden ser uno o dos litos. No obstructivo. ' + NB, 384, [-70, 5, 40]),
- f('H3', 'Cálculo renal derecho · foco B (corte 390)', 'rinon_derecho', 'Riñón derecho (cáliz no precisado) · corte 390', vox2app(*B2[:3]), 3.5, '≈ 3.5 mm', 1037, '≈ 1,037 UH máx.', 'Los focos B (cortes 384 y 390, separados ≈ 6 mm) pueden ser uno o dos litos. No obstructivo. ' + NB, 390, [-70, -8, 40]),
+ f('H1', 'Cálculo renal derecho #1 (polo medio-superior)', 'rinon_derecho', 'Riñón derecho (cáliz no precisado) · corte 360', vox2app(*A[:3]), 2.5, '≈ 2–3 mm', 620, '≈ 620 UH máx.', 'No obstructivo; sin hidronefrosis. ' + NB, 360, [-70, 18, 40]),
+ f('H2', 'Cálculo renal derecho #2', 'rinon_derecho', 'Riñón derecho (cáliz no precisado) · corte 384', vox2app(*B1[:3]), 3.5, '≈ 3.5 mm', 460, '≈ 460 UH máx.', 'Los litos #2 (corte 384) y #3 (corte 390) distan ≈ 11 mm entre sí: probablemente son dos litos distintos. No obstructivo. ' + NB, 384, [-70, 5, 40]),
+ f('H3', 'Cálculo renal derecho #3', 'rinon_derecho', 'Riñón derecho (cáliz no precisado) · corte 390', vox2app(*B2[:3]), 3.5, '≈ 3.5 mm', 1037, '≈ 1,037 UH máx.', 'Los litos #2 (corte 384) y #3 (corte 390) distan ≈ 11 mm entre sí: probablemente son dos litos distintos. No obstructivo. ' + NB, 390, [-70, -8, 40]),
  f('H4', 'Cálculo renal izquierdo', 'rinon_izquierdo', 'Riñón izquierdo (cáliz no precisado) · corte 378', vox2app(*LL[:3]), 2.0, '≈ 2 mm', 755, '≈ 755 UH máx.', 'No obstructivo; sin hidronefrosis. ' + NB, 378, [70, 10, 40]),
- f('H5', 'Calcificación extrarrenal (mesenterio / asa)', 'calcificacion_extrarrenal', 'Mesenterio o dentro de un asa, a la derecha de la línea media, nivel lumbar bajo · cortes 299–300', vox2app(*xc), 10, '≈ 1 cm', 1500, '≈ 1,500 UH máx.',
-   'Grupo de calcificaciones fuera de la vía urinaria. Puede ser un ganglio calcificado o contenido intestinal. ' + NB, 300, [-75, -20, 60], type='calcificacion_extrarrenal'),
- f('H6', 'Calcificación en pared abdominal', 'calcificacion_pared', 'Músculo de la pared abdominal lateral derecha · corte 354, fila 302, columna 95', vox2app(z0, r0, c0), 9, '≈ 9 mm', wall_hu, f'{wall_hu} UH máx.*',
-   'Valorar antecedente de inyecciones, trauma o miositis osificante. *UH medido en el volumen en la posición reportada (el reporte de IA no indicó UH). ' + NB, 354, [-75, 30, 50], type='calcificacion_pared'),
+ f('H5', 'Calcificación extrarrenal (mesenterio / asa)', 'calcificacion_extrarrenal', 'Mesenterio o dentro de un asa, a la derecha de la línea media, nivel lumbar bajo · cortes ≈ 293–304 (punto 298, 268, 230)', vox2app(*xc), 10, '≈ 1 cm', 1516, 'hasta ≈ 1,516 UH',
+   'Cúmulo de calcificaciones de ≈ 10 mm fuera de la vía urinaria (hasta ≈ 1,516 UH; en el volumen se midieron ≈ 1,410 UH en el componente conectado). Puede ser un ganglio mesentérico calcificado o contenido intestinal. ' + NB, 298, [-75, -20, 60], type='calcificacion_extrarrenal'),
 ]
 findings += [
  f('H7', 'Vesícula biliar · sin litos', 'vesicula', 'Hipocondrio derecho, bajo el hígado · cortes ≈ 380–414 (corte 396, filas ≈ 208–258, columnas ≈ 146–183)', vox2app(*gb_c), [40, 30, 35], '≈ 4 × 3 × 3.5 cm', None, '≈ 12–20 UH (bilis)',
    'No distendida, contenido homogéneo de ~12–20 UH (bilis normal), sin litos calcificados ni inflamación de la grasa vecina. Limitación: una TC simple no descarta litos de colesterol no calcificados; ultrasonido si hay síntomas. ' + NB, 396, [75, 45, 40], type='vesicula'),
- f('H8', 'Calcificación cardíaca (cara inferior del corazón)', 'calcificacion_cardiaca', 'Cara inferior del corazón, lado izquierdo · cortes 473–476', vox2app(*heart_c), 20, '≈ 2 cm lineal', heart_hu, f'≈ {heart_hu} UH máx.',
-   'PRIORIDAD: compatible con calcificación coronaria; posible pericardio o anillo mitral (confianza media). TC no sincronizada: no cuantificable. Cardiología/medicina interna, perfil de lípidos y valorar score de calcio coronario. ' + NB, 475, [80, 30, 55], type='calcificacion_cardiaca', priority=True),
+ f('H8', 'Calcificación cardíaca (borde inferolateral del corazón)', 'calcificacion_cardiaca', 'Borde inferolateral del corazón (lado izquierdo) · cortes 472–478, de (472,229,314) a (478,247,280); ancla (474,234,305)', vox2app(*heart_c), 33, '≈ 33 mm de trayecto', heart_hu, f'≈ {heart_hu} UH máx.',
+   'PRIORIDAD: calcificación lineal de ≈ 33 mm de trayecto; favorece una arteria coronaria distal (confianza media); menos probable pericardio o anillo mitral. TC no sincronizada: no cuantificable. Cardiología/medicina interna, perfil de lípidos y valorar score de calcio coronario. ' + NB, 475, [80, 30, 55], type='calcificacion_cardiaca', priority=True),
+
+ f('H9', 'Foco cálcico peripancreático / duodenal', 'calcificacion_pancreatica', 'Región de la cabeza del páncreas / bulbo duodenal · corte 402, fila 256, columna 235', vox2app(402, 256, 235), 3, '≈ 3 mm', 356, '≈ 356 UH máx.',
+   'Foco puntiforme de origen incierto (confianza media): puede ser un ganglio calcificado, una calcificación vascular o un resto en el bulbo duodenal. Sin relevancia clínica evidente; valorar si hay síntomas. ' + NB, 402, [70, 10, 50], type='calcificacion_extrarrenal'),
 ]
 with open(f'{PRIV}/positions_check.json', 'w') as fh: json.dump({'A': A, 'B1': B1, 'B2': B2, 'L': LL, 'x_center_vox': xc.tolist(), 'x_ext_mm': x_ext, 'x_hu': x_hu, 'wall_ext_mm': wall_ext, 'wall_hu': wall_hu, 'heart': {'z': heart_z, 'hu': heart_hu, 'len_mm': round(heart_len, 1), 'center_vox': heart_c.tolist()}, 'gallbladder': {'ml': round(gb_ml, 1), 'ext_mm': gb_ext, 'hu_mean_p5_p95': gb_hu, 'core_hu': gb_core_hu, 'center_vox': gb_c.tolist()}, 'spine': spine_levels}, fh)
 
@@ -150,7 +157,7 @@ with open(f'{PRIV}/positions_check.json', 'w') as fh: json.dump({'A': A, 'B1': B
 chk = []
 def nearest(m, p): return float(np.min(np.linalg.norm(np.asarray(m.vertices) - p, axis=1)))
 def inside_mask(mask, z, r, c): return bool(np.asarray(mask[z, r, c]))
-host_mesh = {'H7': 'vesicula', 'H8': 'calcificacion_cardiaca', 'H1': 'calculos_derecho', 'H2': 'calculos_derecho', 'H3': 'calculos_derecho', 'H4': 'calculos_izquierdo', 'H5': 'calcificacion_extrarrenal', 'H6': 'calcificacion_pared'}
+host_mesh = {'H7': 'vesicula', 'H9': 'calcificacion_pancreatica', 'H8': 'calcificacion_cardiaca', 'H1': 'calculos_derecho', 'H2': 'calculos_derecho', 'H3': 'calculos_derecho', 'H4': 'calculos_izquierdo', 'H5': 'calcificacion_extrarrenal', 'H6': 'calcificacion_pared'}
 vox = {'H1': A, 'H2': B1, 'H3': B2, 'H4': LL}
 for fd in findings:
     p = np.array(fd['position_mm']); d = nearest(meshes[host_mesh[fd['id']]], p)
@@ -195,7 +202,7 @@ organs = [
  org('calculos_derecho', 'Cálculos riñón derecho', 'urinario', 'calc', '#f3eee0', [-95, 0, -40], follows='rinon_derecho', slice_only=False),
  org('calculos_izquierdo', 'Cálculos riñón izquierdo', 'urinario', 'calc', '#f3eee0', [95, 0, -40], follows='rinon_izquierdo'),
  org('calcificacion_extrarrenal', 'Calcificación extrarrenal', 'hallazgos', 'calc', '#f3eee0', [0, 0, 60]),
- org('calcificacion_pared', 'Calcificación de pared abdominal', 'hallazgos', 'calc', '#f3eee0', [-60, 0, 0]),
+ org('calcificacion_pancreatica', 'Foco cálcico peripancreático', 'hallazgos', 'calc', '#f3eee0', [30, 0, 60]),
  org('vesicula', 'Vesícula biliar', 'digestivo', 'gall', '#7fa84a', [-70, 0, 30]),
  org('calcificacion_cardiaca', 'Calcificación cardíaca', 'hallazgos', 'calc', '#f3eee0', [60, 0, 40]),
 ]
@@ -204,10 +211,10 @@ IDENT = json.load(open(f'{PRIV}/identity.json'))
 NOTE_OK = 'Sin alteraciones relevantes (interpretación por IA).'
 case = {
  'schema': 'atlas-clinico/case@1', 'example': False,
- 'case': {'id': 'TC-2026-11-09', 'title': 'Caso real', 'subtitle': 'Microlitiasis renal bilateral · calcificación cardíaca (prioridad) · 2 calcificaciones extraurinarias',
+ 'case': {'id': 'TC-2026-11-09', 'title': 'Caso real', 'subtitle': 'Microlitiasis renal bilateral · calcificación cardíaca (prioridad) · calcificación mesentérica · foco peripancreático',
    'study': 'TC simple de abdomen, sin contraste', **IDENT,
    'series': 'Serie 2: axial 1.5 mm, kernel Br40, 552 cortes (espaciado 1 mm, píxel 0.867 mm); series 3 coronal y 5 sagital de 3 mm; serie 1 topograma',
-   'general_summary': 'Microlitiasis renal bilateral, no obstructiva. Sin hidronefrosis ni litos en los uréteres. Además, dos calcificaciones fuera de la vía urinaria y una calcificación lineal en la cara inferior del corazón (prioridad: valoración cardiológica).', 'spine_levels': spine_levels,
+   'general_summary': 'Microlitiasis renal bilateral, no obstructiva. Sin hidronefrosis ni litos en los uréteres. Además, una calcificación mesentérica de ≈ 10 mm, un foco cálcico de ≈ 3 mm junto a la cabeza del páncreas y una calcificación lineal de ≈ 33 mm en el borde inferolateral del corazón (prioridad: valoración cardiológica). El foco de la pared abdominal derecha reportado antes es la punta de la costilla flotante derecha (hueso normal).', 'spine_levels': spine_levels,
    'disclaimer': 'Estudio real. Todo hallazgo es interpretación por IA de las imágenes: no hay reporte oficial de radiólogo. Herramienta de visualización, no es dispositivo médico ni diagnóstico.',
    'report_available': False},
  'model': {'units': 'mm', 'axes': 'x=izquierda del paciente, y=craneal, z=anterior', 'transform_matrix': None, 'organs': organs},
@@ -239,9 +246,8 @@ case = {
    'Modelo 3D: solo se segmentaron riñones, vesícula, focos densos y esqueleto; el resto de la anatomía se consulta en los cortes reales del panel 2D.'],
  'review_points': [
    {'text': 'Que un radiólogo emita el reporte oficial y confirme número, tamaño y ubicación calicial de los litos.', 'source': 'interpretacion_ia'},
-   {'text': 'Aclarar si los focos B del riñón derecho (cortes 384 y 390) son uno o dos litos.', 'source': 'interpretacion_ia'},
-   {'text': 'Definir la naturaleza de la calcificación mesentérica o intestinal: ganglio calcificado, contenido intestinal u otra cosa.', 'source': 'interpretacion_ia'},
-   {'text': 'Calcificación de la pared abdominal derecha: ¿antecedente de inyecciones, trauma o miositis osificante?', 'source': 'interpretacion_ia'},
+    {'text': 'Definir la naturaleza de la calcificación mesentérica o intestinal: ganglio calcificado, contenido intestinal u otra cosa.', 'source': 'interpretacion_ia'},
+   {'text': 'Foco cálcico de ≈ 3 mm junto a la cabeza del páncreas / bulbo duodenal: origen incierto (ganglio, vaso o resto duodenal); valorar solo si hay síntomas.', 'source': 'interpretacion_ia'},
    {'text': 'Estudio metabólico de litiasis (orina de 24 h, calcio, ácido úrico) e hidratación, a criterio del urólogo.', 'source': 'interpretacion_ia'}],
  'credits': {'model': 'Mallas segmentadas del estudio del paciente (riñones, focos densos, esqueleto) y corte 2D del volumen original. Datos privados.', 'libs': ['three.js r160 (MIT)', '@google/model-viewer 3.5.0 (Apache-2.0)']},
 }

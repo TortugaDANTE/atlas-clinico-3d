@@ -14,3 +14,4 @@ __pycache__/
 *.log
 previews/site_*
 previews/real_*
+previews/live_*

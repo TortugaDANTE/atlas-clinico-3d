@@ -6,7 +6,7 @@ Entradas: /workspace/_private_ar_medico/{case.json,model.glb,volume.bin.gz} (fue
 Salida  : vault/{index.json,k.bin,d.bin,g.bin,ga.bin,ck.bin,c.bin,m.bin,v.bin}"""
 import os, sys, json, hashlib, secrets, unicodedata, re
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PRIV = '/workspace/_private_ar_medico'; OUT = f'{ROOT}/vault'; ITER = 1_000_000
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PRIV = '/workspace/_private_ar_medico'; OUT = os.environ.get('VAULT_OUT') or f'{ROOT}/vault'; ITER = 1_000_000
 pw = os.environ.get('AR_MEDICO_PASSWORD'); cpw = os.environ.get('CASE_PASSWORD')
 if not pw or not cpw: print('FALTA AR_MEDICO_PASSWORD o CASE_PASSWORD'); sys.exit(2)
 norm = lambda x: re.sub(r'\s+', ' ', ''.join(c for c in unicodedata.normalize('NFD', x) if not unicodedata.combining(c)).upper()).strip()
@@ -39,6 +39,30 @@ if os.path.exists(f'{PRIV}/clinical.json'):
     for d_ in case['clinical']['documents']:
         for im in d_.get('images', []):
             n_img += 1; name = f'i{n_img}.bin'; CASE_FILES.add(name); case['assets'][im['file']] = name; IMGS[name] = open(im.pop('src'), 'rb').read()
+# anatomía completa aproximada (tools/build_anatomy.py): un GLB comprimido por sistema, cifrado dentro del caso (ambas capas)
+AN = f'{PRIV}/anatomy/anatomy.json'
+if os.path.exists(AN):
+    an = json.load(open(AN)); RES = '1.5 mm' if 'full' in an.get('segmentation', '') else '3 mm'; have = {o['id'] for o in case['model']['organs']}
+    for o in an['organs']:
+        if o['id'] not in have: case['model']['organs'].append(o)
+    for k, (sysname, fn) in enumerate(sorted(an['files'].items()), 1):
+        nm = f'a{k}.bin'; CASE_FILES.add(nm); case['assets'][fn] = nm; IMGS[nm] = open(f'{PRIV}/anatomy/{fn}', 'rb').read()
+    case['limitations'] = [t for t in case['limitations'] if not t.startswith('Modelo 3D: solo se segmentaron')] + [
+        f"Anatomía completa del modelo 3D: segmentación AUTOMÁTICA y APROXIMADA ({len(an['organs'])} estructuras, TotalSegmentator, resolución de {RES}); los contornos no son una medición ni un diagnóstico. Grasa subcutánea y visceral estimadas solo por densidad (−190 a −30 UH) y posición. Pulmones y corazón solo hasta donde llega el campo del estudio.",
+        'Los riñones, la vesícula, los focos densos y el esqueleto completo conservan sus mallas propias del estudio; las demás estructuras vienen de la segmentación automática.']
+    case['credits']['libs'] = case['credits'].get('libs', []) + ['TotalSegmentator (Wasserthal et al., Apache-2.0) para la segmentación automática; resultados aproximados']
+    RJ = f'{PRIV}/anatomy/reading.json'   # lectura órgano por órgano (urólogo, IA) adjunta a cada capa 3D
+    if os.path.exists(RJ):
+        items = json.load(open(RJ))['items']; keep = ['organo', 'estado', 'estado_texto', 'confianza', 'cortes', 'punto', 'punto_mm', 'tamano', 'uh_media', 'uh_desv', 'uh_fuente', 'nota']
+        slim = lambda e: {**{k: e.get(k) for k in keep}, 'verif': {'dentro': e['comprobacion'].get('dentro_de_segmentacion'), 'dist_mm': e['comprobacion'].get('distancia_mm_a_segmentacion'), 'hu': e['comprobacion'].get('hu_en_punto')}}
+        byorg = {}
+        for e in items:
+            for oid in e['capas']: byorg.setdefault(oid, []).append(slim(e))
+        for o in case['model']['organs']:
+            if o['id'] in byorg: o['reading'] = byorg[o['id']]
+        case['reading_unmapped'] = [slim(e) for e in items if not any(c in {o['id'] for o in case['model']['organs']} for c in e['capas'])]
+        case['organ_notes'] = [{'organ': (e['capas'] or [''])[0], 'label': e['organo'], 'status': 'sin_hallazgos', 'text': (e.get('nota') or '')[:230] + ('…' if len(e.get('nota') or '') > 230 else '')} for e in items if e['estado'] in ('normal', 'variante')]
+    case['anatomy'] = {'segmentation': f'TotalSegmentator (modelo total, {RES})', 'structures': len(an['organs']), 'checks': an.get('checks'), 'fat_ml': an.get('fat_ml')}
 for nm, data in IMGS.items(): enc(nm, data)
 enc('ck.bin', b'atlas-clinico-3d:case-ok'); enc('c.bin', json.dumps(case, ensure_ascii=False).encode()); enc('m.bin', rd(f'{PRIV}/model.glb')); enc('v.bin', rd(f'{PRIV}/volume.bin.gz'))
 json.dump({'v': 2, 'ver': secrets.token_hex(6), 'cipher': 'AES-256-GCM', 'kdf': 'PBKDF2-SHA256', 'iterations': ITER, 'salt': salt.hex(), 'check': 'k.bin', 'aad_suffix': '|v1',
