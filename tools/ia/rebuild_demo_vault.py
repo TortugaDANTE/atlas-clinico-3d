@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Re-cifra SOLO el caso de ejemplo (d.bin) con la sal ya publicada en vault/index.json.
+"""Re-cifra SOLO el caso de ejemplo (d.bin) y sus mallas (g.bin, ga.bin) con la sal ya publicada en vault/index.json.
 
 No toca c.bin ni el resto del caso real. Requiere AR_MEDICO_PASSWORD (nunca se imprime).
 Uso: python3 tools/ia/rebuild_demo_vault.py
@@ -22,6 +22,11 @@ aes = AESGCM(key)
 demo = json.load(open(os.path.join(ROOT, 'data/case-ejemplo.json')))
 demo['assets'] = {'assets/generic_abdomen.glb': 'g.bin'}
 data = json.dumps(demo, ensure_ascii=False).encode()
-iv = secrets.token_bytes(12)
-open(os.path.join(OUT, 'd.bin'), 'wb').write(iv + aes.encrypt(iv, data, b'd.bin' + idx['aad_suffix'].encode()))
-print('d.bin actualizado (solo el caso de ejemplo). index.json y el caso real no se tocaron.')
+def enc_demo(name, payload):
+    iv = secrets.token_bytes(12)
+    open(os.path.join(OUT, name), 'wb').write(iv + aes.encrypt(iv, payload, name.encode() + idx['aad_suffix'].encode()))
+
+enc_demo('d.bin', data)
+enc_demo('g.bin', open(os.path.join(ROOT, 'assets/generic_abdomen.glb'), 'rb').read())
+enc_demo('ga.bin', open(os.path.join(ROOT, 'assets/generic_abdomen_ar.glb'), 'rb').read())
+print('d.bin, g.bin y ga.bin actualizados (solo el caso de ejemplo). index.json y el caso real no se tocaron.')

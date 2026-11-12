@@ -1,0 +1,1530 @@
+{
+  "source": "BodyParts3D 4.0 (99% reduced OBJ), Database Center for Life Science",
+  "source_url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+  "license_page_updated": "2025-02-27",
+  "units": "mm (AR: m)",
+  "axes": "x=izquierda del paciente, y=craneal, z=anterior",
+  "origin": "midpoint of left and right kidneys after orientation",
+  "files": {
+    "desktop": {
+      "path": "assets/generic_abdomen.glb",
+      "bytes": 7512748,
+      "mb": 7.51,
+      "nodes": [
+        "piel",
+        "pared_abdominal",
+        "musculos",
+        "columna",
+        "costillas",
+        "pelvis",
+        "craneo",
+        "miembros",
+        "rinon_derecho",
+        "rinon_izquierdo",
+        "ureteres",
+        "vejiga",
+        "prostata",
+        "aorta",
+        "vena_cava",
+        "higado",
+        "vesicula",
+        "bazo",
+        "estomago",
+        "pancreas",
+        "colon",
+        "intestino_delgado",
+        "esofago",
+        "corazon",
+        "pulmon_derecho",
+        "pulmon_izquierdo",
+        "encefalo"
+      ]
+    },
+    "ar": {
+      "path": "assets/generic_abdomen_ar.glb",
+      "bytes": 6570496,
+      "mb": 6.57,
+      "nodes": [
+        "musculos",
+        "columna",
+        "costillas",
+        "pelvis",
+        "craneo",
+        "miembros",
+        "rinon_derecho",
+        "rinon_izquierdo",
+        "ureteres",
+        "vejiga",
+        "prostata",
+        "aorta",
+        "vena_cava",
+        "higado",
+        "vesicula",
+        "bazo",
+        "estomago",
+        "pancreas",
+        "colon",
+        "intestino_delgado",
+        "esofago",
+        "corazon",
+        "pulmon_derecho",
+        "pulmon_izquierdo",
+        "encefalo"
+      ]
+    }
+  },
+  "bounds_mm": {
+    "min": [
+      -345.1,
+      -1105.6,
+      -141.6
+    ],
+    "max": [
+      319.8,
+      613.0,
+      201.6
+    ]
+  },
+  "organs": [
+    {
+      "id": "piel",
+      "status": "ok",
+      "fmas": [
+        "FMA7163"
+      ],
+      "fma_names": [
+        "skin"
+      ],
+      "n_fj": 1,
+      "used_fj_sample": [
+        "FJ2810"
+      ],
+      "missing_fj": [],
+      "faces_before": 203382,
+      "faces_after": 35000,
+      "verts": 17500,
+      "centroid_mm": [
+        -4.44,
+        -222.78,
+        7.79
+      ],
+      "bounds_mm": [
+        [
+          -345.1,
+          -1105.6,
+          -141.6
+        ],
+        [
+          319.8,
+          613.0,
+          201.6
+        ]
+      ],
+      "seconds": 0.65
+    },
+    {
+      "id": "pared_abdominal",
+      "status": "ok",
+      "fmas": [
+        "FMA78435"
+      ],
+      "fma_names": [
+        "musculature of anterior abdominal wall"
+      ],
+      "n_fj": 2,
+      "used_fj_sample": [
+        "FJ1452",
+        "FJ1452M"
+      ],
+      "missing_fj": [],
+      "faces_before": 223652,
+      "faces_after": 12000,
+      "verts": 6058,
+      "centroid_mm": [
+        -8.2,
+        -9.87,
+        74.61
+      ],
+      "bounds_mm": [
+        [
+          -145.7,
+          -233.1,
+          -52.7
+        ],
+        [
+          135.0,
+          184.2,
+          136.2
+        ]
+      ],
+      "seconds": 0.74
+    },
+    {
+      "id": "musculos",
+      "status": "ok",
+      "fmas": [
+        "FMA22342",
+        "FMA22343",
+        "FMA13295",
+        "FMA13373",
+        "FMA13374",
+        "FMA22328",
+        "FMA22329",
+        "FMA13408",
+        "FMA13409",
+        "FMA22354",
+        "FMA22355",
+        "FMA22358",
+        "FMA22359",
+        "FMA22544",
+        "FMA22545",
+        "FMA22558",
+        "FMA22559",
+        "FMA32544",
+        "FMA32545",
+        "FMA37684",
+        "FMA37685",
+        "FMA37686",
+        "FMA37687",
+        "FMA37695",
+        "FMA37696",
+        "FMA37697",
+        "FMA37698",
+        "FMA37699",
+        "FMA37700",
+        "FMA45888",
+        "FMA45889",
+        "FMA45891",
+        "FMA45892",
+        "FMA45957",
+        "FMA45958",
+        "FMA45960",
+        "FMA45961",
+        "FMA32529",
+        "FMA34676"
+      ],
+      "fma_names": [
+        "right psoas major",
+        "left psoas major",
+        "diaphragm",
+        "right pectoralis major",
+        "left pectoralis major",
+        "right gluteus maximus",
+        "left gluteus maximus",
+        "right sternocleidomastoid",
+        "left sternocleidomastoid",
+        "right sartorius",
+        "left sartorius",
+        "right semitendinosus",
+        "left semitendinosus",
+        "right tibialis anterior",
+        "left tibialis anterior",
+        "right soleus",
+        "left soleus",
+        "right supraspinatus",
+        "left supraspinatus",
+        "short head of right biceps brachii",
+        "short head of left biceps brachii",
+        "long head of right biceps brachii",
+        "long head of left biceps brachii",
+        "medial head of right triceps brachii",
+        "medial head of left triceps brachii",
+        "lateral head of right triceps brachii",
+        "lateral head of left triceps brachii",
+        "long head of right triceps brachii",
+        "long head of left triceps brachii",
+        "long head of right biceps femoris",
+        "long head of left biceps femoris",
+        "short head of right biceps femoris",
+        "short head of left biceps femoris",
+        "medial head of right gastrocnemius",
+        "medial head of left gastrocnemius",
+        "lateral head of right gastrocnemius",
+        "lateral head of left gastrocnemius",
+        "zone of trapezius",
+        "zone of deltoid"
+      ],
+      "n_fj": 47,
+      "used_fj_sample": [
+        "FJ1431",
+        "FJ1431M",
+        "FJ3131",
+        "FJ1446",
+        "FJ1464",
+        "FJ1446M",
+        "FJ1464M",
+        "FJ1418"
+      ],
+      "missing_fj": [],
+      "faces_before": 212678,
+      "faces_after": 40000,
+      "verts": 20269,
+      "centroid_mm": [
+        -3.58,
+        -171.41,
+        -3.4
+      ],
+      "bounds_mm": [
+        [
+          -231.5,
+          -1065.5,
+          -103.9
+        ],
+        [
+          228.7,
+          473.5,
+          135.3
+        ]
+      ],
+      "seconds": 0.7
+    },
+    {
+      "id": "columna",
+      "status": "ok",
+      "fmas": [
+        "FMA13478"
+      ],
+      "fma_names": [
+        "vertebral column"
+      ],
+      "n_fj": 48,
+      "used_fj_sample": [
+        "FJ3154",
+        "FJ3155",
+        "FJ3156",
+        "FJ3157",
+        "FJ3158",
+        "FJ3159",
+        "FJ3160",
+        "FJ3161"
+      ],
+      "missing_fj": [],
+      "faces_before": 124220,
+      "faces_after": 22000,
+      "verts": 11057,
+      "centroid_mm": [
+        0.35,
+        108.56,
+        -29.47
+      ],
+      "bounds_mm": [
+        [
+          -60.6,
+          -247.3,
+          -90.5
+        ],
+        [
+          57.0,
+          453.1,
+          32.5
+        ]
+      ],
+      "seconds": 0.42
+    },
+    {
+      "id": "costillas",
+      "status": "ok",
+      "fmas": [
+        "FMA7480"
+      ],
+      "fma_names": [
+        "rib cage"
+      ],
+      "n_fj": 41,
+      "used_fj_sample": [
+        "FJ3153",
+        "FJ3178",
+        "FJ3225",
+        "FJ3226",
+        "FJ3227",
+        "FJ3228",
+        "FJ3229",
+        "FJ3230"
+      ],
+      "missing_fj": [],
+      "faces_before": 194110,
+      "faces_after": 18000,
+      "verts": 9105,
+      "centroid_mm": [
+        -2.63,
+        171.11,
+        11.77
+      ],
+      "bounds_mm": [
+        [
+          -140.1,
+          -20.3,
+          -91.9
+        ],
+        [
+          132.4,
+          342.0,
+          128.2
+        ]
+      ],
+      "seconds": 0.55
+    },
+    {
+      "id": "pelvis",
+      "status": "ok",
+      "fmas": [
+        "FMA16580"
+      ],
+      "fma_names": [
+        "bony pelvis"
+      ],
+      "n_fj": 3,
+      "used_fj_sample": [
+        "FJ3152",
+        "FJ3288",
+        "FJ3393"
+      ],
+      "missing_fj": [],
+      "faces_before": 14628,
+      "faces_after": 14000,
+      "verts": 6986,
+      "centroid_mm": [
+        -1.72,
+        -165.18,
+        -16.41
+      ],
+      "bounds_mm": [
+        [
+          -148.7,
+          -277.2,
+          -86.9
+        ],
+        [
+          140.3,
+          -70.3,
+          69.1
+        ]
+      ],
+      "seconds": 0.04
+    },
+    {
+      "id": "craneo",
+      "status": "ok",
+      "fmas": [
+        "FMA46565",
+        "FMA52748"
+      ],
+      "fma_names": [
+        "skull",
+        "mandible"
+      ],
+      "n_fj": 43,
+      "used_fj_sample": [
+        "FJ1282",
+        "FJ1285",
+        "FJ1286",
+        "FJ1289",
+        "FJ1297",
+        "FJ1299",
+        "FJ1305",
+        "FJ1317"
+      ],
+      "missing_fj": [],
+      "faces_before": 330828,
+      "faces_after": 18000,
+      "verts": 9088,
+      "centroid_mm": [
+        -0.01,
+        508.05,
+        -0.01
+      ],
+      "bounds_mm": [
+        [
+          -72.9,
+          395.2,
+          -116.8
+        ],
+        [
+          78.3,
+          607.7,
+          93.2
+        ]
+      ],
+      "seconds": 1.03
+    },
+    {
+      "id": "miembros",
+      "status": "ok",
+      "fmas": [
+        "FMA23130",
+        "FMA23131",
+        "FMA23464",
+        "FMA23465",
+        "FMA23467",
+        "FMA23468",
+        "FMA13322",
+        "FMA13323",
+        "FMA13395",
+        "FMA13396",
+        "FMA9713",
+        "FMA9714",
+        "FMA24474",
+        "FMA24475",
+        "FMA24477",
+        "FMA24478",
+        "FMA24480",
+        "FMA24481",
+        "FMA24486",
+        "FMA24487",
+        "FMA11343",
+        "FMA11344"
+      ],
+      "fma_names": [
+        "right humerus",
+        "left humerus",
+        "right radius",
+        "left radius",
+        "right ulna",
+        "left ulna",
+        "right clavicle",
+        "left clavicle",
+        "right scapula",
+        "left scapula",
+        "right hand",
+        "left hand",
+        "right femur",
+        "left femur",
+        "right tibia",
+        "left tibia",
+        "right fibula",
+        "left fibula",
+        "right patella",
+        "left patella",
+        "right foot",
+        "left foot"
+      ],
+      "n_fj": 108,
+      "used_fj_sample": [
+        "FJ3368",
+        "FJ3262",
+        "FJ3349",
+        "FJ3277",
+        "FJ3391",
+        "FJ3286",
+        "FJ3362",
+        "FJ3237"
+      ],
+      "missing_fj": [],
+      "faces_before": 124504,
+      "faces_after": 35000,
+      "verts": 17722,
+      "centroid_mm": [
+        -5.51,
+        -427.72,
+        15.07
+      ],
+      "bounds_mm": [
+        [
+          -334.4,
+          -1097.4,
+          -100.4
+        ],
+        [
+          311.4,
+          327.5,
+          190.7
+        ]
+      ],
+      "seconds": 0.43
+    },
+    {
+      "id": "rinon_derecho",
+      "status": "ok",
+      "fmas": [
+        "FMA7204"
+      ],
+      "fma_names": [
+        "right kidney"
+      ],
+      "n_fj": 1,
+      "used_fj_sample": [
+        "FJ3147"
+      ],
+      "missing_fj": [],
+      "faces_before": 2310,
+      "faces_after": 2310,
+      "verts": 1157,
+      "centroid_mm": [
+        -60.37,
+        -9.23,
+        -0.0
+      ],
+      "bounds_mm": [
+        [
+          -88.9,
+          -60.7,
+          -25.3
+        ],
+        [
+          -34.1,
+          43.3,
+          25.3
+        ]
+      ],
+      "seconds": 0.01
+    },
+    {
+      "id": "rinon_izquierdo",
+      "status": "ok",
+      "fmas": [
+        "FMA7205"
+      ],
+      "fma_names": [
+        "left kidney"
+      ],
+      "n_fj": 1,
+      "used_fj_sample": [
+        "FJ3145"
+      ],
+      "missing_fj": [],
+      "faces_before": 2982,
+      "faces_after": 2982,
+      "verts": 1493,
+      "centroid_mm": [
+        60.37,
+        9.23,
+        -0.0
+      ],
+      "bounds_mm": [
+        [
+          31.3,
+          -43.9,
+          -20.0
+        ],
+        [
+          88.9,
+          61.6,
+          21.9
+        ]
+      ],
+      "seconds": 0.01
+    },
+    {
+      "id": "ureteres",
+      "status": "ok",
+      "fmas": [
+        "FMA15571",
+        "FMA15572"
+      ],
+      "fma_names": [
+        "right ureter",
+        "left ureter"
+      ],
+      "n_fj": 2,
+      "used_fj_sample": [
+        "FJ3146",
+        "FJ3144"
+      ],
+      "missing_fj": [],
+      "faces_before": 3986,
+      "faces_after": 3986,
+      "verts": 1997,
+      "centroid_mm": [
+        -0.26,
+        -47.01,
+        6.07
+      ],
+      "bounds_mm": [
+        [
+          -74.8,
+          -217.1,
+          -22.2
+        ],
+        [
+          77.8,
+          43.8,
+          40.9
+        ]
+      ],
+      "seconds": 0.01
+    },
+    {
+      "id": "vejiga",
+      "status": "ok",
+      "fmas": [
+        "FMA15900"
+      ],
+      "fma_names": [
+        "urinary bladder"
+      ],
+      "n_fj": 1,
+      "used_fj_sample": [
+        "FJ3149"
+      ],
+      "missing_fj": [],
+      "faces_before": 226,
+      "faces_after": 226,
+      "verts": 115,
+      "centroid_mm": [
+        -4.41,
+        -216.75,
+        5.48
+      ],
+      "bounds_mm": [
+        [
+          -37.0,
+          -238.4,
+          -22.1
+        ],
+        [
+          29.9,
+          -198.4,
+          49.7
+        ]
+      ],
+      "seconds": 0.0
+    },
+    {
+      "id": "prostata",
+      "status": "ok",
+      "fmas": [
+        "FMA9600"
+      ],
+      "fma_names": [
+        "prostate"
+      ],
+      "n_fj": 1,
+      "used_fj_sample": [
+        "FJ3139"
+      ],
+      "missing_fj": [],
+      "faces_before": 442,
+      "faces_after": 442,
+      "verts": 223,
+      "centroid_mm": [
+        -4.09,
+        -244.94,
+        2.27
+      ],
+      "bounds_mm": [
+        [
+          -21.3,
+          -256.1,
+          -13.5
+        ],
+        [
+          13.1,
+          -236.0,
+          18.9
+        ]
+      ],
+      "seconds": 0.0
+    },
+    {
+      "id": "aorta",
+      "status": "ok",
+      "fmas": [
+        "FMA3734"
+      ],
+      "fma_names": [
+        "aorta"
+      ],
+      "n_fj": 5,
+      "used_fj_sample": [
+        "FJ1931",
+        "FJ1932",
+        "FJ3411",
+        "FJ3413",
+        "FJ3427"
+      ],
+      "missing_fj": [],
+      "faces_before": 10188,
+      "faces_after": 10188,
+      "verts": 5104,
+      "centroid_mm": [
+        11.03,
+        138.11,
+        8.21
+      ],
+      "bounds_mm": [
+        [
+          -10.3,
+          -80.3,
+          -43.2
+        ],
+        [
+          36.4,
+          289.2,
+          49.8
+        ]
+      ],
+      "seconds": 0.03
+    },
+    {
+      "id": "vena_cava",
+      "status": "ok",
+      "fmas": [
+        "FMA10951",
+        "FMA4720"
+      ],
+      "fma_names": [
+        "inferior vena cava",
+        "superior vena cava"
+      ],
+      "n_fj": 3,
+      "used_fj_sample": [
+        "FJ3441",
+        "FJ3659",
+        "FJ3645"
+      ],
+      "missing_fj": [],
+      "faces_before": 3678,
+      "faces_after": 3678,
+      "verts": 1845,
+      "centroid_mm": [
+        -17.62,
+        89.43,
+        28.53
+      ],
+      "bounds_mm": [
+        [
+          -30.1,
+          -76.4,
+          11.4
+        ],
+        [
+          -6.8,
+          282.7,
+          44.6
+        ]
+      ],
+      "seconds": 0.01
+    },
+    {
+      "id": "higado",
+      "status": "ok",
+      "fmas": [
+        "FMA7197"
+      ],
+      "fma_names": [
+        "liver"
+      ],
+      "n_fj": 60,
+      "used_fj_sample": [
+        "FJ1883",
+        "FJ1893",
+        "FJ1913",
+        "FJ1914",
+        "FJ1916",
+        "FJ2386",
+        "FJ2404",
+        "FJ2405"
+      ],
+      "missing_fj": [],
+      "faces_before": 191622,
+      "faces_after": 28000,
+      "verts": 14110,
+      "centroid_mm": [
+        -46.41,
+        91.15,
+        41.91
+      ],
+      "bounds_mm": [
+        [
+          -119.0,
+          1.1,
+          -48.3
+        ],
+        [
+          88.0,
+          156.3,
+          117.2
+        ]
+      ],
+      "seconds": 0.59
+    },
+    {
+      "id": "vesicula",
+      "status": "ok",
+      "fmas": [
+        "FMA7202"
+      ],
+      "fma_names": [
+        "gallbladder"
+      ],
+      "n_fj": 1,
+      "used_fj_sample": [
+        "FJ2817"
+      ],
+      "missing_fj": [],
+      "faces_before": 2396,
+      "faces_after": 2396,
+      "verts": 1200,
+      "centroid_mm": [
+        -55.97,
+        42.54,
+        64.78
+      ],
+      "bounds_mm": [
+        [
+          -71.1,
+          25.5,
+          40.9
+        ],
+        [
+          -32.6,
+          64.9,
+          89.4
+        ]
+      ],
+      "seconds": 0.01
+    },
+    {
+      "id": "bazo",
+      "status": "ok",
+      "fmas": [
+        "FMA7196"
+      ],
+      "fma_names": [
+        "spleen"
+      ],
+      "n_fj": 1,
+      "used_fj_sample": [
+        "FJ2561"
+      ],
+      "missing_fj": [],
+      "faces_before": 1330,
+      "faces_after": 1330,
+      "verts": 667,
+      "centroid_mm": [
+        87.19,
+        55.99,
+        9.79
+      ],
+      "bounds_mm": [
+        [
+          54.9,
+          23.4,
+          -33.5
+        ],
+        [
+          110.3,
+          93.1,
+          64.2
+        ]
+      ],
+      "seconds": 0.0
+    },
+    {
+      "id": "estomago",
+      "status": "ok",
+      "fmas": [
+        "FMA7148"
+      ],
+      "fma_names": [
+        "stomach"
+      ],
+      "n_fj": 1,
+      "used_fj_sample": [
+        "FJ2564"
+      ],
+      "missing_fj": [],
+      "faces_before": 1810,
+      "faces_after": 1810,
+      "verts": 907,
+      "centroid_mm": [
+        42.72,
+        70.21,
+        60.53
+      ],
+      "bounds_mm": [
+        [
+          -36.4,
+          14.0,
+          -0.5
+        ],
+        [
+          100.3,
+          129.3,
+          112.5
+        ]
+      ],
+      "seconds": 0.0
+    },
+    {
+      "id": "pancreas",
+      "status": "ok",
+      "fmas": [
+        "FMA7198"
+      ],
+      "fma_names": [
+        "pancreas"
+      ],
+      "n_fj": 4,
+      "used_fj_sample": [
+        "FJ1895",
+        "FJ1896",
+        "FJ2629",
+        "FJ2630"
+      ],
+      "missing_fj": [],
+      "faces_before": 16962,
+      "faces_after": 8000,
+      "verts": 3742,
+      "centroid_mm": [
+        -5.96,
+        18.03,
+        40.17
+      ],
+      "bounds_mm": [
+        [
+          -62.0,
+          -22.3,
+          15.4
+        ],
+        [
+          69.5,
+          50.1,
+          61.9
+        ]
+      ],
+      "seconds": 0.06
+    },
+    {
+      "id": "colon",
+      "status": "ok",
+      "fmas": [
+        "FMA7201"
+      ],
+      "fma_names": [
+        "large intestine"
+      ],
+      "n_fj": 8,
+      "used_fj_sample": [
+        "FJ2566",
+        "FJ2567",
+        "FJ2568",
+        "FJ2569",
+        "FJ2570",
+        "FJ2571",
+        "FJ2572",
+        "FJ2599"
+      ],
+      "missing_fj": [],
+      "faces_before": 59284,
+      "faces_after": 20000,
+      "verts": 10456,
+      "centroid_mm": [
+        -0.32,
+        -86.17,
+        31.79
+      ],
+      "bounds_mm": [
+        [
+          -132.0,
+          -272.0,
+          -66.9
+        ],
+        [
+          112.5,
+          37.1,
+          113.8
+        ]
+      ],
+      "seconds": 0.2
+    },
+    {
+      "id": "intestino_delgado",
+      "status": "ok",
+      "fmas": [
+        "FMA7200"
+      ],
+      "fma_names": [
+        "small intestine"
+      ],
+      "n_fj": 56,
+      "used_fj_sample": [
+        "FJ2573",
+        "FJ2574",
+        "FJ2575",
+        "FJ2576",
+        "FJ2577",
+        "FJ2578",
+        "FJ2579",
+        "FJ2580"
+      ],
+      "missing_fj": [],
+      "faces_before": 16058,
+      "faces_after": 16058,
+      "verts": 8141,
+      "centroid_mm": [
+        -4.24,
+        -101.65,
+        69.61
+      ],
+      "bounds_mm": [
+        [
+          -93.1,
+          -221.4,
+          15.2
+        ],
+        [
+          99.0,
+          50.9,
+          102.5
+        ]
+      ],
+      "seconds": 0.07
+    },
+    {
+      "id": "esofago",
+      "status": "ok",
+      "fmas": [
+        "FMA7131"
+      ],
+      "fma_names": [
+        "esophagus"
+      ],
+      "n_fj": 1,
+      "used_fj_sample": [
+        "FJ2563"
+      ],
+      "missing_fj": [],
+      "faces_before": 578,
+      "faces_after": 578,
+      "verts": 291,
+      "centroid_mm": [
+        2.17,
+        221.69,
+        -4.67
+      ],
+      "bounds_mm": [
+        [
+          -8.8,
+          88.6,
+          -24.1
+        ],
+        [
+          19.5,
+          362.4,
+          39.0
+        ]
+      ],
+      "seconds": 0.0
+    },
+    {
+      "id": "corazon",
+      "status": "ok",
+      "fmas": [
+        "FMA7088"
+      ],
+      "fma_names": [
+        "heart"
+      ],
+      "n_fj": 83,
+      "used_fj_sample": [
+        "FJ2417",
+        "FJ2418",
+        "FJ2419",
+        "FJ2420",
+        "FJ2421",
+        "FJ2422",
+        "FJ2423",
+        "FJ2424"
+      ],
+      "missing_fj": [],
+      "faces_before": 102802,
+      "faces_after": 18000,
+      "verts": 9064,
+      "centroid_mm": [
+        9.61,
+        200.43,
+        32.12
+      ],
+      "bounds_mm": [
+        [
+          -38.9,
+          147.8,
+          -19.5
+        ],
+        [
+          74.1,
+          252.5,
+          88.9
+        ]
+      ],
+      "seconds": 0.33
+    },
+    {
+      "id": "pulmon_derecho",
+      "status": "ok",
+      "fmas": [
+        "FMA7309"
+      ],
+      "fma_names": [
+        "right lung"
+      ],
+      "n_fj": 156,
+      "used_fj_sample": [
+        "FJ2041",
+        "FJ2044",
+        "FJ2449",
+        "FJ2451",
+        "FJ2452",
+        "FJ2453",
+        "FJ2454",
+        "FJ2455"
+      ],
+      "missing_fj": [],
+      "faces_before": 73312,
+      "faces_after": 22000,
+      "verts": 11312,
+      "centroid_mm": [
+        -54.46,
+        207.01,
+        -9.71
+      ],
+      "bounds_mm": [
+        [
+          -117.3,
+          -13.2,
+          -75.5
+        ],
+        [
+          3.8,
+          319.8,
+          80.2
+        ]
+      ],
+      "seconds": 0.28
+    },
+    {
+      "id": "pulmon_izquierdo",
+      "status": "ok",
+      "fmas": [
+        "FMA7310"
+      ],
+      "fma_names": [
+        "left lung"
+      ],
+      "n_fj": 124,
+      "used_fj_sample": [
+        "FJ2441",
+        "FJ2442",
+        "FJ2443",
+        "FJ2444",
+        "FJ2445",
+        "FJ2446",
+        "FJ2447",
+        "FJ2448"
+      ],
+      "missing_fj": [],
+      "faces_before": 41438,
+      "faces_after": 22000,
+      "verts": 11248,
+      "centroid_mm": [
+        74.29,
+        203.38,
+        0.57
+      ],
+      "bounds_mm": [
+        [
+          19.4,
+          93.9,
+          -62.4
+        ],
+        [
+          122.9,
+          327.7,
+          95.5
+        ]
+      ],
+      "seconds": 0.2
+    },
+    {
+      "id": "encefalo",
+      "status": "ok",
+      "fmas": [
+        "FMA50801"
+      ],
+      "fma_names": [
+        "brain"
+      ],
+      "n_fj": 59,
+      "used_fj_sample": [
+        "FJ1730",
+        "FJ1731",
+        "FJ1732",
+        "FJ1733",
+        "FJ1738",
+        "FJ1739",
+        "FJ1740",
+        "FJ1743"
+      ],
+      "missing_fj": [],
+      "faces_before": 322262,
+      "faces_after": 15000,
+      "verts": 7601,
+      "centroid_mm": [
+        2.37,
+        538.83,
+        -27.37
+      ],
+      "bounds_mm": [
+        [
+          -66.2,
+          435.4,
+          -108.9
+        ],
+        [
+          72.3,
+          602.0,
+          71.6
+        ]
+      ],
+      "seconds": 0.96
+    }
+  ],
+  "anchors": {
+    "H1": [
+      -73.86,
+      -46.24,
+      -3.97
+    ],
+    "H2": [
+      -72.77,
+      -48.78,
+      -0.67
+    ],
+    "H3": [
+      54.44,
+      -30.09,
+      -1.79
+    ],
+    "H4": [
+      5.43,
+      -95.7,
+      88.08
+    ],
+    "H5": [
+      -126.94,
+      1.97,
+      24.7
+    ],
+    "H6": [
+      -200.59,
+      -8.4,
+      2.94
+    ],
+    "H7": [
+      -121.33,
+      30.29,
+      -10.94
+    ]
+  },
+  "explode_mm": {
+    "piel": [
+      0,
+      0,
+      0
+    ],
+    "pared_abdominal": [
+      0,
+      0,
+      0
+    ],
+    "musculos": [
+      -2,
+      -80,
+      -2
+    ],
+    "columna": [
+      0,
+      106,
+      -29
+    ],
+    "costillas": [
+      -1,
+      90,
+      6
+    ],
+    "pelvis": [
+      -1,
+      -90,
+      -9
+    ],
+    "craneo": [
+      0,
+      80,
+      0
+    ],
+    "miembros": [
+      -1,
+      -70,
+      2
+    ],
+    "rinon_derecho": [
+      -138,
+      -21,
+      0
+    ],
+    "rinon_izquierdo": [
+      138,
+      21,
+      0
+    ],
+    "ureteres": [
+      0,
+      -69,
+      9
+    ],
+    "vejiga": [
+      -2,
+      -90,
+      2
+    ],
+    "prostata": [
+      -1,
+      -80,
+      1
+    ],
+    "aorta": [
+      5,
+      60,
+      4
+    ],
+    "vena_cava": [
+      -11,
+      56,
+      18
+    ],
+    "higado": [
+      -63,
+      124,
+      57
+    ],
+    "vesicula": [
+      -82,
+      62,
+      95
+    ],
+    "bazo": [
+      117,
+      75,
+      13
+    ],
+    "estomago": [
+      54,
+      89,
+      77
+    ],
+    "pancreas": [
+      -12,
+      37,
+      81
+    ],
+    "colon": [
+      0,
+      -113,
+      42
+    ],
+    "intestino_delgado": [
+      -5,
+      -115,
+      79
+    ],
+    "esofago": [
+      0,
+      50,
+      -1
+    ],
+    "corazon": [
+      4,
+      79,
+      13
+    ],
+    "pulmon_derecho": [
+      -28,
+      106,
+      -5
+    ],
+    "pulmon_izquierdo": [
+      38,
+      103,
+      0
+    ],
+    "encefalo": [
+      0,
+      50,
+      -3
+    ]
+  },
+  "view": {
+    "target": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "pos": [
+      210.0,
+      80.0,
+      980.0
+    ],
+    "fit_h_mm": 700,
+    "fit_w_mm": 520,
+    "max_distance": 4200,
+    "camera_far": 8000,
+    "floor_y": -1113.6,
+    "floor_size": 1800
+  },
+  "slice": {
+    "axial": {
+      "u": [
+        -365,
+        340
+      ],
+      "v": [
+        -222,
+        162
+      ],
+      "range": [
+        -1126,
+        633
+      ],
+      "init": 0
+    },
+    "coronal": {
+      "u": [
+        -365,
+        340
+      ],
+      "v": [
+        -633,
+        1126
+      ],
+      "range": [
+        -162,
+        222
+      ],
+      "init": 0
+    },
+    "sagital": {
+      "u": [
+        -222,
+        162
+      ],
+      "v": [
+        -633,
+        1126
+      ],
+      "range": [
+        -365,
+        340
+      ],
+      "init": 0
+    }
+  },
+  "seconds": 8.9,
+  "gaps": [
+    "No renal pelvis/calyx meshes in BodyParts3D 4.0 99%; colector_* layers omitted rather than invented.",
+    "No visceral adipose mesh; grasa_visceral omitted."
+  ]
+}

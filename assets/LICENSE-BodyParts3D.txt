@@ -1,0 +1,29 @@
+BodyParts3D 4.0 — license and attribution for the generic example model
+=======================================================================
+
+The meshes in assets/generic_abdomen.glb and assets/generic_abdomen_ar.glb
+are a derivative work of BodyParts3D / Anatomography, version 4.0
+(99% reduced OBJ set), published by the Database Center for Life Science
+(DBCLS), Japan.
+
+Official download:
+  https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+
+Official license page (lic.html, updated 2025-02-27):
+  Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/
+
+Required attribution (verbatim, from the official license page):
+
+  BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+
+Redistribution and adaptation on a public website are permitted under
+CC BY 4.0 provided the attribution above is retained.
+
+This project decimated, reoriented (patient axes, millimetres, mid-abdomen
+origin) and remeshed the official OBJ elements into a web GLB; no patient
+data were used. The renal collecting system and visceral fat are not present
+in the 4.0 99% set and were not invented.
+
+Older third-party pages sometimes still cite CC BY-SA 2.1 JP. The official
+DBCLS license page is the source of the CC BY 4.0 terms used here.

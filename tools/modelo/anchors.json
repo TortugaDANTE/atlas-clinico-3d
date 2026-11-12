@@ -1,0 +1,270 @@
+{
+  "anchors": {
+    "H1": [
+      -73.86,
+      -46.24,
+      -3.97
+    ],
+    "H2": [
+      -72.77,
+      -48.78,
+      -0.67
+    ],
+    "H3": [
+      54.44,
+      -30.09,
+      -1.79
+    ],
+    "H4": [
+      5.43,
+      -95.7,
+      88.08
+    ],
+    "H5": [
+      -126.94,
+      1.97,
+      24.7
+    ],
+    "H6": [
+      -200.59,
+      -8.4,
+      2.94
+    ],
+    "H7": [
+      -121.33,
+      30.29,
+      -10.94
+    ]
+  },
+  "explode_mm": {
+    "piel": [
+      0,
+      0,
+      0
+    ],
+    "pared_abdominal": [
+      0,
+      0,
+      0
+    ],
+    "musculos": [
+      -2,
+      -80,
+      -2
+    ],
+    "columna": [
+      0,
+      106,
+      -29
+    ],
+    "costillas": [
+      -1,
+      90,
+      6
+    ],
+    "pelvis": [
+      -1,
+      -90,
+      -9
+    ],
+    "craneo": [
+      0,
+      80,
+      0
+    ],
+    "miembros": [
+      -1,
+      -70,
+      2
+    ],
+    "rinon_derecho": [
+      -138,
+      -21,
+      0
+    ],
+    "rinon_izquierdo": [
+      138,
+      21,
+      0
+    ],
+    "ureteres": [
+      0,
+      -69,
+      9
+    ],
+    "vejiga": [
+      -2,
+      -90,
+      2
+    ],
+    "prostata": [
+      -1,
+      -80,
+      1
+    ],
+    "aorta": [
+      5,
+      60,
+      4
+    ],
+    "vena_cava": [
+      -11,
+      56,
+      18
+    ],
+    "higado": [
+      -63,
+      124,
+      57
+    ],
+    "vesicula": [
+      -82,
+      62,
+      95
+    ],
+    "bazo": [
+      117,
+      75,
+      13
+    ],
+    "estomago": [
+      54,
+      89,
+      77
+    ],
+    "pancreas": [
+      -12,
+      37,
+      81
+    ],
+    "colon": [
+      0,
+      -113,
+      42
+    ],
+    "intestino_delgado": [
+      -5,
+      -115,
+      79
+    ],
+    "esofago": [
+      0,
+      50,
+      -1
+    ],
+    "corazon": [
+      4,
+      79,
+      13
+    ],
+    "pulmon_derecho": [
+      -28,
+      106,
+      -5
+    ],
+    "pulmon_izquierdo": [
+      38,
+      103,
+      0
+    ],
+    "encefalo": [
+      0,
+      50,
+      -3
+    ]
+  },
+  "view": {
+    "target": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "pos": [
+      210.0,
+      80.0,
+      980.0
+    ],
+    "fit_h_mm": 700,
+    "fit_w_mm": 520,
+    "max_distance": 4200,
+    "camera_far": 8000,
+    "floor_y": -1113.6,
+    "floor_size": 1800
+  },
+  "slice": {
+    "axial": {
+      "u": [
+        -365,
+        340
+      ],
+      "v": [
+        -222,
+        162
+      ],
+      "range": [
+        -1126,
+        633
+      ],
+      "init": 0
+    },
+    "coronal": {
+      "u": [
+        -365,
+        340
+      ],
+      "v": [
+        -633,
+        1126
+      ],
+      "range": [
+        -162,
+        222
+      ],
+      "init": 0
+    },
+    "sagital": {
+      "u": [
+        -222,
+        162
+      ],
+      "v": [
+        -633,
+        1126
+      ],
+      "range": [
+        -365,
+        340
+      ],
+      "init": 0
+    }
+  },
+  "present": [
+    "piel",
+    "pared_abdominal",
+    "musculos",
+    "columna",
+    "costillas",
+    "pelvis",
+    "craneo",
+    "miembros",
+    "rinon_derecho",
+    "rinon_izquierdo",
+    "ureteres",
+    "vejiga",
+    "prostata",
+    "aorta",
+    "vena_cava",
+    "higado",
+    "vesicula",
+    "bazo",
+    "estomago",
+    "pancreas",
+    "colon",
+    "intestino_delgado",
+    "esofago",
+    "corazon",
+    "pulmon_derecho",
+    "pulmon_izquierdo",
+    "encefalo"
+  ]
+}

@@ -68,34 +68,8 @@
         "pick": false
       },
       {
-        "id": "grasa_visceral",
-        "label": "Cavidad peritoneal / grasa visceral",
-        "system": "cuerpo",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "grasa_visceral"
-        },
-        "tex": "fat",
-        "color": "#e9cf7a",
-        "explode_mm": [
-          0,
-          0,
-          0
-        ],
-        "slice": {
-          "gray": 0.24,
-          "order": 2
-        },
-        "shell": true,
-        "opacity": 0.0,
-        "default_visible": false,
-        "pick": false,
-        "hidden_in_list": true,
-        "slice_only": true
-      },
-      {
         "id": "musculos",
-        "label": "Psoas y músculos paravertebrales",
+        "label": "Psoas y musculatura corporal",
         "system": "muscular",
         "mesh": {
           "file": "assets/generic_abdomen.glb",
@@ -106,12 +80,13 @@
         "explode_mm": [
           0,
           0,
-          -60
+          -70
         ],
         "slice": {
           "gray": 0.5,
           "order": 10
-        }
+        },
+        "default_visible": false
       },
       {
         "id": "columna",
@@ -126,7 +101,7 @@
         "explode_mm": [
           0,
           0,
-          -95
+          -110
         ],
         "slice": {
           "gray": 0.9,
@@ -135,7 +110,7 @@
       },
       {
         "id": "costillas",
-        "label": "Costillas",
+        "label": "Caja torácica (costillas y esternón)",
         "system": "oseo",
         "mesh": {
           "file": "assets/generic_abdomen.glb",
@@ -144,9 +119,9 @@
         "tex": "bone",
         "color": "#e6dcc3",
         "explode_mm": [
-          0,
-          25,
-          55
+          -1,
+          90,
+          6
         ],
         "slice": {
           "gray": 0.9,
@@ -155,7 +130,7 @@
       },
       {
         "id": "pelvis",
-        "label": "Pelvis",
+        "label": "Pelvis ósea",
         "system": "oseo",
         "mesh": {
           "file": "assets/generic_abdomen.glb",
@@ -164,13 +139,53 @@
         "tex": "bone",
         "color": "#e6dcc3",
         "explode_mm": [
-          0,
-          -70,
-          0
+          -1,
+          -90,
+          -9
         ],
         "slice": {
           "gray": 0.9,
           "order": 60
+        }
+      },
+      {
+        "id": "craneo",
+        "label": "Cráneo y mandíbula",
+        "system": "oseo",
+        "mesh": {
+          "file": "assets/generic_abdomen.glb",
+          "node": "craneo"
+        },
+        "tex": "bone",
+        "color": "#eee6d4",
+        "explode_mm": [
+          0,
+          80,
+          0
+        ],
+        "slice": {
+          "gray": 0.92,
+          "order": 62
+        }
+      },
+      {
+        "id": "miembros",
+        "label": "Huesos de miembros y cinturas",
+        "system": "oseo",
+        "mesh": {
+          "file": "assets/generic_abdomen.glb",
+          "node": "miembros"
+        },
+        "tex": "bone",
+        "color": "#e6dcc3",
+        "explode_mm": [
+          -1,
+          -70,
+          2
+        ],
+        "slice": {
+          "gray": 0.88,
+          "order": 61
         }
       },
       {
@@ -184,9 +199,9 @@
         "tex": "kidney",
         "color": "#8a3b30",
         "explode_mm": [
-          -125,
-          10,
-          -25
+          -138,
+          -21,
+          0
         ],
         "slice": {
           "gray": 0.6,
@@ -208,9 +223,9 @@
         "tex": "kidney",
         "color": "#8a3b30",
         "explode_mm": [
-          125,
-          10,
-          -25
+          138,
+          21,
+          0
         ],
         "slice": {
           "gray": 0.6,
@@ -222,48 +237,6 @@
         ]
       },
       {
-        "id": "colector_derecho",
-        "label": "Sistema colector derecho",
-        "system": "urinario",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "colector_derecho"
-        },
-        "tex": "collecting",
-        "color": "#e7d27a",
-        "explode_mm": [
-          -125,
-          10,
-          -25
-        ],
-        "slice": {
-          "gray": 0.4,
-          "order": 35
-        },
-        "follows": "rinon_derecho"
-      },
-      {
-        "id": "colector_izquierdo",
-        "label": "Sistema colector izquierdo",
-        "system": "urinario",
-        "mesh": {
-          "file": "assets/generic_abdomen.glb",
-          "node": "colector_izquierdo"
-        },
-        "tex": "collecting",
-        "color": "#e7d27a",
-        "explode_mm": [
-          125,
-          10,
-          -25
-        ],
-        "slice": {
-          "gray": 0.4,
-          "order": 35
-        },
-        "follows": "rinon_izquierdo"
-      },
-      {
         "id": "ureteres",
         "label": "Uréteres",
         "system": "urinario",
@@ -271,76 +244,97 @@
           "file": "assets/generic_abdomen.glb",
           "node": "ureteres"
         },
-        "tex": "collecting",
-        "color": "#e3c46a",
+        "tex": "ureter",
+        "color": "#d6ba96",
         "explode_mm": [
           0,
-          -35,
-          -30
+          -69,
+          9
         ],
         "slice": {
-          "gray": 0.42,
-          "order": 35
+          "gray": 0.55,
+          "order": 28
         }
       },
       {
         "id": "vejiga",
-        "label": "Vejiga",
+        "label": "Vejiga urinaria",
         "system": "urinario",
         "mesh": {
           "file": "assets/generic_abdomen.glb",
           "node": "vejiga"
         },
         "tex": "bladder",
-        "color": "#d4948f",
+        "color": "#c4b082",
         "explode_mm": [
-          0,
-          -65,
-          70
+          -2,
+          -90,
+          2
         ],
         "slice": {
-          "gray": 0.4,
-          "order": 30
+          "gray": 0.52,
+          "order": 27
         }
       },
       {
+        "id": "prostata",
+        "label": "Próstata",
+        "system": "urinario",
+        "mesh": {
+          "file": "assets/generic_abdomen.glb",
+          "node": "prostata"
+        },
+        "tex": "bladder",
+        "color": "#b07882",
+        "explode_mm": [
+          -1,
+          -80,
+          1
+        ],
+        "slice": {
+          "gray": 0.5,
+          "order": 26
+        },
+        "default_visible": true
+      },
+      {
         "id": "aorta",
-        "label": "Aorta y ramas",
+        "label": "Aorta",
         "system": "vascular",
         "mesh": {
           "file": "assets/generic_abdomen.glb",
           "node": "aorta"
         },
         "tex": "artery",
-        "color": "#b3261e",
+        "color": "#b43237",
         "explode_mm": [
-          45,
-          0,
-          -45
+          5,
+          60,
+          4
         ],
         "slice": {
-          "gray": 0.62,
+          "gray": 0.35,
           "order": 40
         }
       },
       {
         "id": "vena_cava",
-        "label": "Vena cava y ramas",
+        "label": "Vena cava (inferior y superior)",
         "system": "vascular",
         "mesh": {
           "file": "assets/generic_abdomen.glb",
           "node": "vena_cava"
         },
         "tex": "vein",
-        "color": "#3a4f9c",
+        "color": "#4664aa",
         "explode_mm": [
-          -45,
-          0,
-          -45
+          -11,
+          56,
+          18
         ],
         "slice": {
-          "gray": 0.58,
-          "order": 40
+          "gray": 0.32,
+          "order": 39
         }
       },
       {
@@ -352,15 +346,15 @@
           "node": "higado"
         },
         "tex": "liver",
-        "color": "#7a3226",
+        "color": "#82372d",
         "explode_mm": [
-          -135,
-          55,
-          55
+          -63,
+          124,
+          57
         ],
         "slice": {
-          "gray": 0.57,
-          "order": 30
+          "gray": 0.48,
+          "order": 33
         }
       },
       {
@@ -371,16 +365,16 @@
           "file": "assets/generic_abdomen.glb",
           "node": "vesicula"
         },
-        "tex": "gall",
-        "color": "#4f7a3a",
+        "tex": "gallbladder",
+        "color": "#508250",
         "explode_mm": [
-          -115,
-          5,
+          -82,
+          62,
           95
         ],
         "slice": {
-          "gray": 0.38,
-          "order": 32
+          "gray": 0.5,
+          "order": 34
         }
       },
       {
@@ -392,15 +386,15 @@
           "node": "bazo"
         },
         "tex": "spleen",
-        "color": "#5e2b3c",
+        "color": "#8c323c",
         "explode_mm": [
-          125,
-          60,
-          -25
+          117,
+          75,
+          13
         ],
         "slice": {
-          "gray": 0.55,
-          "order": 30
+          "gray": 0.5,
+          "order": 32
         }
       },
       {
@@ -412,15 +406,15 @@
           "node": "estomago"
         },
         "tex": "stomach",
-        "color": "#c98a82",
+        "color": "#c4826e",
         "explode_mm": [
-          95,
-          90,
-          95
+          54,
+          89,
+          77
         ],
         "slice": {
           "gray": 0.47,
-          "order": 30
+          "order": 31
         }
       },
       {
@@ -434,9 +428,9 @@
         "tex": "pancreas",
         "color": "#d2a46a",
         "explode_mm": [
-          0,
-          70,
-          60
+          -12,
+          37,
+          81
         ],
         "slice": {
           "gray": 0.5,
@@ -445,7 +439,7 @@
       },
       {
         "id": "colon",
-        "label": "Colon",
+        "label": "Intestino grueso",
         "system": "digestivo",
         "mesh": {
           "file": "assets/generic_abdomen.glb",
@@ -455,8 +449,8 @@
         "color": "#c78a72",
         "explode_mm": [
           0,
-          -45,
-          115
+          -113,
+          42
         ],
         "slice": {
           "gray": 0.46,
@@ -474,16 +468,188 @@
         "tex": "intestine",
         "color": "#d99a8e",
         "explode_mm": [
-          0,
-          -85,
-          135
+          -5,
+          -115,
+          79
         ],
         "slice": {
           "gray": 0.45,
           "order": 28
         }
+      },
+      {
+        "id": "esofago",
+        "label": "Esófago",
+        "system": "digestivo",
+        "mesh": {
+          "file": "assets/generic_abdomen.glb",
+          "node": "esofago"
+        },
+        "tex": "stomach",
+        "color": "#b46e6e",
+        "explode_mm": [
+          0,
+          50,
+          -1
+        ],
+        "slice": {
+          "gray": 0.44,
+          "order": 30
+        }
+      },
+      {
+        "id": "corazon",
+        "label": "Corazón",
+        "system": "cardiaco",
+        "mesh": {
+          "file": "assets/generic_abdomen.glb",
+          "node": "corazon"
+        },
+        "tex": "heart",
+        "color": "#aa2d37",
+        "explode_mm": [
+          4,
+          79,
+          13
+        ],
+        "slice": {
+          "gray": 0.4,
+          "order": 45
+        }
+      },
+      {
+        "id": "pulmon_derecho",
+        "label": "Pulmón derecho",
+        "system": "respiratorio",
+        "mesh": {
+          "file": "assets/generic_abdomen.glb",
+          "node": "pulmon_derecho"
+        },
+        "tex": "lung",
+        "color": "#b47882",
+        "explode_mm": [
+          -28,
+          106,
+          -5
+        ],
+        "slice": {
+          "gray": 0.22,
+          "order": 20
+        }
+      },
+      {
+        "id": "pulmon_izquierdo",
+        "label": "Pulmón izquierdo",
+        "system": "respiratorio",
+        "mesh": {
+          "file": "assets/generic_abdomen.glb",
+          "node": "pulmon_izquierdo"
+        },
+        "tex": "lung",
+        "color": "#b47882",
+        "explode_mm": [
+          38,
+          103,
+          0
+        ],
+        "slice": {
+          "gray": 0.22,
+          "order": 20
+        }
+      },
+      {
+        "id": "encefalo",
+        "label": "Encéfalo",
+        "system": "nervioso",
+        "mesh": {
+          "file": "assets/generic_abdomen.glb",
+          "node": "encefalo"
+        },
+        "tex": "brain",
+        "color": "#e6c8b4",
+        "explode_mm": [
+          0,
+          40,
+          0
+        ],
+        "slice": {
+          "gray": 0.58,
+          "order": 70
+        },
+        "default_visible": false
       }
-    ]
+    ],
+    "view": {
+      "target": [
+        0,
+        0,
+        0
+      ],
+      "pos": [
+        210,
+        80,
+        980
+      ],
+      "fit_h_mm": 700,
+      "fit_w_mm": 520,
+      "max_distance": 4200,
+      "camera_far": 8000,
+      "floor_y": -1114,
+      "floor_size": 1800
+    },
+    "slice": {
+      "axial": {
+        "u": [
+          -200,
+          200
+        ],
+        "v": [
+          -160,
+          160
+        ],
+        "range": [
+          -1120,
+          630
+        ],
+        "init": 0
+      },
+      "coronal": {
+        "u": [
+          -200,
+          200
+        ],
+        "v": [
+          -320,
+          360
+        ],
+        "range": [
+          -160,
+          220
+        ],
+        "init": 30
+      },
+      "sagital": {
+        "u": [
+          -160,
+          160
+        ],
+        "v": [
+          -320,
+          360
+        ],
+        "range": [
+          -200,
+          200
+        ],
+        "init": -60
+      }
+    },
+    "source": {
+      "name": "BodyParts3D 4.0",
+      "license": "CC BY 4.0",
+      "attribution": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+      "url": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html"
+    }
   },
   "findings": [
     {
@@ -493,9 +659,9 @@
       "organ": "rinon_derecho",
       "location": "Riñón derecho, cáliz inferior",
       "position_mm": [
-        -63,
-        -18,
-        -45
+        -55.3,
+        -56.8,
+        10.28
       ],
       "size_mm": 2.5,
       "hu_max": 620,
@@ -512,9 +678,9 @@
         {
           "type": "ancla_3d",
           "position_mm": [
-            -63,
-            -18,
-            -45
+            -55.3,
+            -56.8,
+            10.28
           ]
         }
       ],
@@ -558,9 +724,9 @@
       "organ": "rinon_derecho",
       "location": "Riñón derecho, polo inferior",
       "position_mm": [
-        -66,
-        -34,
-        -46
+        -55.93,
+        -3.02,
+        0.21
       ],
       "size_mm": 3.5,
       "hu_max": 980,
@@ -568,8 +734,8 @@
       "source": "interpretacion_ia",
       "callout": {
         "offset_mm": [
-          -60,
-          -40,
+          -55,
+          10,
           40
         ]
       },
@@ -577,9 +743,9 @@
         {
           "type": "ancla_3d",
           "position_mm": [
-            -66,
-            -34,
-            -46
+            -55.93,
+            -3.02,
+            0.21
           ]
         }
       ],
@@ -611,9 +777,9 @@
       "organ": "rinon_izquierdo",
       "location": "Riñón izquierdo, cáliz inferior",
       "position_mm": [
-        66,
-        5,
-        -46
+        59.19,
+        -39.92,
+        8.99
       ],
       "size_mm": 2.0,
       "hu_max": 710,
@@ -621,8 +787,8 @@
       "source": "interpretacion_ia",
       "callout": {
         "offset_mm": [
-          60,
-          -45,
+          55,
+          10,
           40
         ]
       },
@@ -630,9 +796,9 @@
         {
           "type": "ancla_3d",
           "position_mm": [
-            66,
-            5,
-            -46
+            59.19,
+            -39.92,
+            8.99
           ]
         }
       ],
@@ -685,11 +851,11 @@
       "type": "calcificacion_extrarrenal",
       "title": "Calcificación extrarrenal (mesenterio)",
       "organ": "intestino_delgado",
-      "location": "Mesenterio / asa, a la derecha de la línea media, nivel lumbar bajo",
+      "location": "Intestino delgado / mesenterio (ejemplo)",
       "position_mm": [
-        -35,
-        -85,
-        34
+        5.43,
+        -95.7,
+        88.08
       ],
       "size_mm": 10,
       "hu_max": 1400,
@@ -697,18 +863,18 @@
       "source": "interpretacion_ia",
       "callout": {
         "offset_mm": [
-          -70,
-          -85,
-          70
+          -40,
+          -10,
+          50
         ]
       },
       "evidence": [
         {
           "type": "ancla_3d",
           "position_mm": [
-            -35,
-            -85,
-            34
+            5.43,
+            -95.7,
+            88.08
           ]
         }
       ],
@@ -752,9 +918,9 @@
       "organ": "pared_abdominal",
       "location": "Músculo de la pared lateral derecha",
       "position_mm": [
-        -134,
-        0,
-        30
+        -126.94,
+        1.97,
+        24.7
       ],
       "size_mm": 9,
       "hu_max": 800,
@@ -762,18 +928,18 @@
       "source": "interpretacion_ia",
       "callout": {
         "offset_mm": [
-          65,
-          50,
-          60
+          -50,
+          10,
+          45
         ]
       },
       "evidence": [
         {
           "type": "ancla_3d",
           "position_mm": [
-            -134,
-            0,
-            30
+            -126.94,
+            1.97,
+            24.7
           ]
         }
       ],
@@ -805,9 +971,9 @@
       "organ": "piel",
       "location": "Tejido subcutáneo, flanco derecho",
       "position_mm": [
-        -157,
-        -35,
-        -22
+        -200.59,
+        -8.4,
+        2.94
       ],
       "size_mm": [
         22,
@@ -820,9 +986,9 @@
       "source": "reporte",
       "callout": {
         "offset_mm": [
-          25,
-          -95,
-          50
+          -50,
+          5,
+          40
         ]
       },
       "lesion": {
@@ -837,9 +1003,9 @@
         {
           "type": "ancla_3d",
           "position_mm": [
-            -157,
-            -35,
-            -22
+            -200.59,
+            -8.4,
+            2.94
           ]
         }
       ],
@@ -854,11 +1020,11 @@
       "type": "calcificacion_pared",
       "title": "Calcificación de pared (corregida, ejemplo)",
       "organ": "costillas",
-      "location": "Reborde costal · ubicación inicial errónea (dato de EJEMPLO)",
+      "location": "Punta de costilla inferior derecha (ejemplo)",
       "position_mm": [
-        -110,
-        55,
-        40
+        -121.33,
+        30.29,
+        -10.94
       ],
       "size_mm": 8,
       "size_text": "≈ 8 mm (medición inicial, ejemplo)",
@@ -870,9 +1036,9 @@
       },
       "callout": {
         "offset_mm": [
-          -40,
-          10,
-          30
+          -45,
+          20,
+          40
         ]
       },
       "confidence": {
@@ -883,9 +1049,9 @@
         {
           "type": "ancla_3d",
           "position_mm": [
-            -110,
-            55,
-            40
+            -121.33,
+            30.29,
+            -10.94
           ]
         }
       ],
@@ -1056,10 +1222,11 @@
     }
   ],
   "credits": {
-    "model": "Modelo anatómico genérico y esquemático generado de forma procedural para esta demo (sin datos de pacientes). Licencia CC0 1.0.",
+    "model": "Modelo anatómico de cuerpo entero derivado de BodyParts3D 4.0 (Database Center for Life Science, Japón), remallado y decimado para esta demo; no es un paciente real ni un estudio clínico. BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html",
     "libs": [
       "three.js r160 (MIT)",
-      "@google/model-viewer 3.5.0 (Apache-2.0)"
+      "@google/model-viewer 3.5.0 (Apache-2.0)",
+      "BodyParts3D 4.0 (CC BY 4.0, Database Center for Life Science) para el modelo de ejemplo de cuerpo entero"
     ]
   },
   "schema_extension": "revision-clinica-1",
@@ -1185,5 +1352,10 @@
         }
       }
     ]
-  }
+  },
+  "limitations": [
+    "El modelo de ejemplo es un atlas anatómico de cuerpo entero (BodyParts3D 4.0, CC BY 4.0), decimado para la web; no reproduce la anatomía de un paciente.",
+    "BodyParts3D 4.0 no incluye pelvis renal ni cálices; las capas colector_* del boceto anterior se omitieron en lugar de inventar geometría.",
+    "No hay malla de grasa visceral en el atlas de origen; esa capa se omitió."
+  ]
 }
