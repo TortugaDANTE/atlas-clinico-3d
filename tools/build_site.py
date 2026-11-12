@@ -10,6 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); PRIV = '/wor
 pw = os.environ.get('AR_MEDICO_PASSWORD'); cpw = os.environ.get('CASE_PASSWORD')
 if not pw or not cpw: print('FALTA AR_MEDICO_PASSWORD o CASE_PASSWORD'); sys.exit(2)
 norm = lambda x: re.sub(r'\s+', ' ', ''.join(c for c in unicodedata.normalize('NFD', x) if not unicodedata.combining(c)).upper()).strip()
+pw = unicodedata.normalize('NFC', pw).strip()  # igual que el navegador: NFC + sin espacios al inicio/fin (sigue distinguiendo mayúsculas)
 os.makedirs(OUT, exist_ok=True)
 for f in os.listdir(OUT): os.remove(f'{OUT}/{f}')
 salt = secrets.token_bytes(16); key = hashlib.pbkdf2_hmac('sha256', pw.encode('utf-8'), salt, ITER, 32); del pw
@@ -33,6 +34,6 @@ if os.path.exists(f'{PRIV}/clinical.json'):
     drop = cl.get('review_points_drop_containing')
     case['review_points'] = [p for p in case.get('review_points', []) if not (drop and drop in p['text'])] + cl.get('review_points_add', [])
 enc('ck.bin', b'atlas-clinico-3d:case-ok'); enc('c.bin', json.dumps(case, ensure_ascii=False).encode()); enc('m.bin', rd(f'{PRIV}/model.glb')); enc('v.bin', rd(f'{PRIV}/volume.bin.gz'))
-json.dump({'v': 2, 'cipher': 'AES-256-GCM', 'kdf': 'PBKDF2-SHA256', 'iterations': ITER, 'salt': salt.hex(), 'check': 'k.bin', 'aad_suffix': '|v1',
+json.dump({'v': 2, 'ver': secrets.token_hex(6), 'cipher': 'AES-256-GCM', 'kdf': 'PBKDF2-SHA256', 'iterations': ITER, 'salt': salt.hex(), 'check': 'k.bin', 'aad_suffix': '|v1',
            'cases': {'c.bin': {'salt': csalt.hex(), 'iterations': ITER, 'check': 'ck.bin', 'files': sorted(CASE_FILES), 'aad_suffix': '|case1'}}}, open(f'{OUT}/index.json', 'w'))
 print('vault OK:', sorted(os.listdir(OUT)))
