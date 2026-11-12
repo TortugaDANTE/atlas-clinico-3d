@@ -16,12 +16,13 @@ for f in os.listdir(OUT): os.remove(f'{OUT}/{f}')
 salt = secrets.token_bytes(16); key = hashlib.pbkdf2_hmac('sha256', pw.encode('utf-8'), salt, ITER, 32); del pw
 aes = AESGCM(key)
 csalt = secrets.token_bytes(16); ckey = hashlib.pbkdf2_hmac('sha256', norm(cpw).encode('utf-8'), csalt, ITER, 32); del cpw
-caes = AESGCM(ckey); CASE_FILES = {'c.bin', 'm.bin', 'v.bin', 'ck.bin'}
+caes = AESGCM(ckey); CASE_FILES = {'c.bin', 'm.bin', 'v.bin', 'ck.bin'}  # + imágenes (i1.bin…) según los documentos clínicos
 def enc(name, data):
     if name in CASE_FILES:  # capa interior (llave del caso)
         iv = secrets.token_bytes(12); data = iv + caes.encrypt(iv, data, name.encode() + b'|case1')
     iv = secrets.token_bytes(12); open(f'{OUT}/{name}', 'wb').write(iv + aes.encrypt(iv, data, name.encode() + b'|v1'))
 rd = lambda p: open(p, 'rb').read()
+IMGS = {}
 demo = json.load(open(f'{ROOT}/data/case-ejemplo.json')); demo['assets'] = {'assets/generic_abdomen.glb': 'g.bin'}
 enc('k.bin', b'atlas-clinico-3d:ok')
 enc('d.bin', json.dumps(demo, ensure_ascii=False).encode()); enc('g.bin', rd(f'{ROOT}/assets/generic_abdomen.glb')); enc('ga.bin', rd(f'{ROOT}/assets/generic_abdomen_ar.glb'))
@@ -33,6 +34,12 @@ if os.path.exists(f'{PRIV}/clinical.json'):
     cl = json.load(open(f'{PRIV}/clinical.json')); case['clinical'] = cl['clinical']
     drop = cl.get('review_points_drop_containing')
     case['review_points'] = [p for p in case.get('review_points', []) if not (drop and drop in p['text'])] + cl.get('review_points_add', [])
+    # imágenes de las fichas: se cifran como archivos del caso (i1.bin…); el payload solo guarda nombre lógico -> archivo cifrado (sin rutas locales)
+    n_img = 0; case.setdefault('assets', {})
+    for d_ in case['clinical']['documents']:
+        for im in d_.get('images', []):
+            n_img += 1; name = f'i{n_img}.bin'; CASE_FILES.add(name); case['assets'][im['file']] = name; IMGS[name] = open(im.pop('src'), 'rb').read()
+for nm, data in IMGS.items(): enc(nm, data)
 enc('ck.bin', b'atlas-clinico-3d:case-ok'); enc('c.bin', json.dumps(case, ensure_ascii=False).encode()); enc('m.bin', rd(f'{PRIV}/model.glb')); enc('v.bin', rd(f'{PRIV}/volume.bin.gz'))
 json.dump({'v': 2, 'ver': secrets.token_hex(6), 'cipher': 'AES-256-GCM', 'kdf': 'PBKDF2-SHA256', 'iterations': ITER, 'salt': salt.hex(), 'check': 'k.bin', 'aad_suffix': '|v1',
            'cases': {'c.bin': {'salt': csalt.hex(), 'iterations': ITER, 'check': 'ck.bin', 'files': sorted(CASE_FILES), 'aad_suffix': '|case1'}}}, open(f'{OUT}/index.json', 'w'))

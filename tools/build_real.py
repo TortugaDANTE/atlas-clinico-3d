@@ -59,6 +59,54 @@ meshes['calcificacion_pared'] = wall
 idx = np.argwhere(lab == l); wall_ext = ((idx.max(0) - idx.min(0) + 1) * [1, SP, SP]).round(1).tolist()
 wall_hu = int(sub[lab == l].max())
 
+
+def mask_mesh(mask, z_lo, r_lo, c_lo, smooth=0.8, level=0.35):
+    """malla (ejes app, mm) de una máscara 3D cuyo origen de vóxel es (z_lo, r_lo, c_lo)"""
+    m = np.pad(ndi.gaussian_filter(mask.astype(np.float32), smooth), 2)
+    vs, fs, ns, _ = measure.marching_cubes(m, level, spacing=(1.0, SP, SP))
+    vs = vs - np.array([2.0, 2 * SP, 2 * SP]) + np.array([z_lo, r_lo * SP, c_lo * SP])
+    return trimesh.Trimesh(np.column_stack([vs[:, 2] - cx, vs[:, 0] - cz, -vs[:, 1] - cy]), fs[:, [0, 2, 1]], process=True)
+
+# calcificación cardíaca (actualización 2): cortes 473-476, >250 UH, componente aislado cerca de (z474, fila 234, col 302)
+hz0, hr0, hc0 = 466, 215, 285
+hsub = np.asarray(v[hz0:484, hr0:255, hc0:325]).astype(np.float32); hlab, hn = ndi.label(hsub > 250, structure=np.ones((3, 3, 3)))
+hl = hlab[474 - hz0, 234 - hr0, 302 - hc0]
+if hl == 0:  # el vóxel exacto puede quedar fuera: tomar el componente más cercano
+    hi_ = np.argwhere(hlab > 0); k = np.argmin(np.linalg.norm((hi_ - [474 - hz0, 234 - hr0, 302 - hc0]) * [1, SP, SP], axis=1)); hl = hlab[tuple(hi_[k])]
+hcomp = hlab == hl; hidx = np.argwhere(hcomp); assert 40 < len(hidx) < 400
+heart_hu = int(hsub[hcomp].max()); hpk = np.argwhere(hsub == heart_hu); hpk = hpk[hcomp[tuple(hpk.T)]][0]
+hpts = hidx * [1, SP, SP]; _, _, hvt = np.linalg.svd(hpts - hpts.mean(0), full_matrices=False); heart_len = float(np.ptp((hpts - hpts.mean(0)) @ hvt[0]))
+heart_c = hidx.mean(0) + [hz0, hr0, hc0]; heart_z = (int(hidx[:, 0].min() + hz0), int(hidx[:, 0].max() + hz0))
+meshes['calcificacion_cardiaca'] = mask_mesh(hcomp, hz0, hr0, hc0, smooth=0.6, level=0.3)
+
+# vesícula biliar (actualización 2): serie 2, cortes ≈380-414, filas ≈206-260, columnas ≈144-186; contenido 12-20 UH (bilis); componente conectado de 0-32 UH
+gz0, gz1, gr0, gr1, gc0, gc1 = 380, 415, 206, 261, 144, 187
+gsub = np.asarray(v[gz0:gz1, gr0:gr1, gc0:gc1]).astype(np.float32); gsm = ndi.gaussian_filter(gsub, 1.2)
+gm = ndi.binary_opening((gsm > 0) & (gsm < 32), structure=ndi.generate_binary_structure(3, 1), iterations=3)
+glab, gn = ndi.label(gm); gl = glab[396 - gz0, 233 - gr0, 165 - gc0]; assert gl > 0, 'la vesícula no contiene el punto reportado'
+gcomp = ndi.binary_fill_holes(glab == gl); gidx = np.argwhere(gcomp)
+gb_ml = float(gcomp.sum() * SP * SP / 1000); gb_ext = ((gidx.max(0) - gidx.min(0) + 1) * [1, SP, SP]).round(0).tolist()
+gb_hu = (float(gsub[gcomp].mean()), float(np.percentile(gsub[gcomp], 5)), float(np.percentile(gsub[gcomp], 95)))
+gb_c = gidx.mean(0) + [gz0, gr0, gc0]
+meshes['vesicula'] = mask_mesh(gcomp, gz0, gr0, gc0, smooth=1.0, level=0.45)
+gb_core = ndi.binary_erosion(gcomp, iterations=3); gb_core_hu = float(gsub[gb_core].mean())
+
+# niveles vertebrales (actualización 2): z de los centros de cuerpo según los discos detectados en el volumen (ajuste lineal a la imagen sagital del urólogo, residuo <= 5 mm)
+SPINE = [('T8', 553, None), ('T9', 531, None), ('T10', 507, None), ('T11', 480, 314), ('T12', 454, 276), ('L1', 425, 257), ('L2', 394, 281), ('L3', 363, 269), ('L4', 331, 263), ('L5', 298, 268)]
+cent = {}; prev = None
+for zz in range(250, 552):
+    ss = np.asarray(v[zz, 250:440, 225:295]).astype(np.float32); mm_ = ndi.binary_opening(ss > 140, iterations=3); ll, nn = ndi.label(mm_); best = None
+    for i in range(1, nn + 1):
+        ii = np.argwhere(ll == i)
+        if len(ii) < 300: continue
+        r_, c_ = ii.mean(0) + [250, 225]
+        if prev is not None and abs(r_ - prev[0]) > 25: continue
+        if best is None or r_ < best[0]: best = (r_, c_)
+    if best: cent[zz] = best; prev = best
+def spine_pos(zc):
+    k = min(cent, key=lambda q: abs(q - zc)); return vox2app(zc, cent[k][0], cent[k][1])
+spine_levels = [dict(label=n_, z_slice=zc, hu_trabecular=hu_, position_mm=[round(p, 2) for p in spine_pos(zc)]) for n_, zc, hu_ in SPINE]
+
 # --- hallazgos: posiciones a partir de los índices reportados (verificadas contra el volumen) ---
 def peaks(mask, a, b, thr=300):
     sub = np.asarray(v[a:b + 1]); m = ndi.binary_dilation(np.asarray(mask[a:b + 1]).astype(bool), iterations=3)
@@ -90,13 +138,19 @@ findings = [
  f('H6', 'Calcificación en pared abdominal', 'calcificacion_pared', 'Músculo de la pared abdominal lateral derecha · corte 354, fila 302, columna 95', vox2app(z0, r0, c0), 9, '≈ 9 mm', wall_hu, f'{wall_hu} UH máx.*',
    'Valorar antecedente de inyecciones, trauma o miositis osificante. *UH medido en el volumen en la posición reportada (el reporte de IA no indicó UH). ' + NB, 354, [-75, 30, 50], type='calcificacion_pared'),
 ]
-with open(f'{PRIV}/positions_check.json', 'w') as fh: json.dump({'A': A, 'B1': B1, 'B2': B2, 'L': LL, 'x_center_vox': xc.tolist(), 'x_ext_mm': x_ext, 'x_hu': x_hu, 'wall_ext_mm': wall_ext, 'wall_hu': wall_hu}, fh)
+findings += [
+ f('H7', 'Vesícula biliar · sin litos', 'vesicula', 'Hipocondrio derecho, bajo el hígado · cortes ≈ 380–414 (corte 396, filas ≈ 208–258, columnas ≈ 146–183)', vox2app(*gb_c), [40, 30, 35], '≈ 4 × 3 × 3.5 cm', None, '≈ 12–20 UH (bilis)',
+   'No distendida, contenido homogéneo de ~12–20 UH (bilis normal), sin litos calcificados ni inflamación de la grasa vecina. Limitación: una TC simple no descarta litos de colesterol no calcificados; ultrasonido si hay síntomas. ' + NB, 396, [75, 45, 40], type='vesicula'),
+ f('H8', 'Calcificación cardíaca (cara inferior del corazón)', 'calcificacion_cardiaca', 'Cara inferior del corazón, lado izquierdo · cortes 473–476', vox2app(*heart_c), 20, '≈ 2 cm lineal', heart_hu, f'≈ {heart_hu} UH máx.',
+   'PRIORIDAD: compatible con calcificación coronaria; posible pericardio o anillo mitral (confianza media). TC no sincronizada: no cuantificable. Cardiología/medicina interna, perfil de lípidos y valorar score de calcio coronario. ' + NB, 475, [80, 30, 55], type='calcificacion_cardiaca', priority=True),
+]
+with open(f'{PRIV}/positions_check.json', 'w') as fh: json.dump({'A': A, 'B1': B1, 'B2': B2, 'L': LL, 'x_center_vox': xc.tolist(), 'x_ext_mm': x_ext, 'x_hu': x_hu, 'wall_ext_mm': wall_ext, 'wall_hu': wall_hu, 'heart': {'z': heart_z, 'hu': heart_hu, 'len_mm': round(heart_len, 1), 'center_vox': heart_c.tolist()}, 'gallbladder': {'ml': round(gb_ml, 1), 'ext_mm': gb_ext, 'hu_mean_p5_p95': gb_hu, 'core_hu': gb_core_hu, 'center_vox': gb_c.tolist()}, 'spine': spine_levels}, fh)
 
 # --- verificación: ¿caen sobre las mallas? ---
 chk = []
 def nearest(m, p): return float(np.min(np.linalg.norm(np.asarray(m.vertices) - p, axis=1)))
 def inside_mask(mask, z, r, c): return bool(np.asarray(mask[z, r, c]))
-host_mesh = {'H1': 'calculos_derecho', 'H2': 'calculos_derecho', 'H3': 'calculos_derecho', 'H4': 'calculos_izquierdo', 'H5': 'calcificacion_extrarrenal', 'H6': 'calcificacion_pared'}
+host_mesh = {'H7': 'vesicula', 'H8': 'calcificacion_cardiaca', 'H1': 'calculos_derecho', 'H2': 'calculos_derecho', 'H3': 'calculos_derecho', 'H4': 'calculos_izquierdo', 'H5': 'calcificacion_extrarrenal', 'H6': 'calcificacion_pared'}
 vox = {'H1': A, 'H2': B1, 'H3': B2, 'H4': LL}
 for fd in findings:
     p = np.array(fd['position_mm']); d = nearest(meshes[host_mesh[fd['id']]], p)
@@ -142,16 +196,18 @@ organs = [
  org('calculos_izquierdo', 'Cálculos riñón izquierdo', 'urinario', 'calc', '#f3eee0', [95, 0, -40], follows='rinon_izquierdo'),
  org('calcificacion_extrarrenal', 'Calcificación extrarrenal', 'hallazgos', 'calc', '#f3eee0', [0, 0, 60]),
  org('calcificacion_pared', 'Calcificación de pared abdominal', 'hallazgos', 'calc', '#f3eee0', [-60, 0, 0]),
+ org('vesicula', 'Vesícula biliar', 'digestivo', 'gall', '#7fa84a', [-70, 0, 30]),
+ org('calcificacion_cardiaca', 'Calcificación cardíaca', 'hallazgos', 'calc', '#f3eee0', [60, 0, 40]),
 ]
 # Datos de identidad: viven solo en un archivo privado fuera del repo y entran únicamente al payload cifrado
 IDENT = json.load(open(f'{PRIV}/identity.json'))
 NOTE_OK = 'Sin alteraciones relevantes (interpretación por IA).'
 case = {
  'schema': 'atlas-clinico/case@1', 'example': False,
- 'case': {'id': 'TC-2026-11-09', 'title': 'Caso real', 'subtitle': 'Microlitiasis renal bilateral · 2 calcificaciones extraurinarias',
+ 'case': {'id': 'TC-2026-11-09', 'title': 'Caso real', 'subtitle': 'Microlitiasis renal bilateral · calcificación cardíaca (prioridad) · 2 calcificaciones extraurinarias',
    'study': 'TC simple de abdomen, sin contraste', **IDENT,
    'series': 'Serie 2: axial 1.5 mm, kernel Br40, 552 cortes (espaciado 1 mm, píxel 0.867 mm); series 3 coronal y 5 sagital de 3 mm; serie 1 topograma',
-   'general_summary': 'Microlitiasis renal bilateral, no obstructiva. Sin hidronefrosis ni litos en los uréteres. Además, dos calcificaciones fuera de la vía urinaria.',
+   'general_summary': 'Microlitiasis renal bilateral, no obstructiva. Sin hidronefrosis ni litos en los uréteres. Además, dos calcificaciones fuera de la vía urinaria y una calcificación lineal en la cara inferior del corazón (prioridad: valoración cardiológica).', 'spine_levels': spine_levels,
    'disclaimer': 'Estudio real. Todo hallazgo es interpretación por IA de las imágenes: no hay reporte oficial de radiólogo. Herramienta de visualización, no es dispositivo médico ni diagnóstico.',
    'report_available': False},
  'model': {'units': 'mm', 'axes': 'x=izquierda del paciente, y=craneal, z=anterior', 'transform_matrix': None, 'organs': organs},
@@ -163,7 +219,6 @@ case = {
    {'label': 'Volumen renal izquierdo', 'value': '≈ 132 mL', 'note': 'segmentación aproximada'}],
  'organ_notes': [
    {'organ': 'higado', 'label': 'Hígado', 'status': 'sin_hallazgos', 'text': 'Unos 58 UH, sin esteatosis. Sin alteraciones relevantes (interpretación por IA).'},
-   {'organ': 'vesicula', 'label': 'Vesícula biliar', 'status': 'sin_hallazgos', 'text': NOTE_OK},
    {'organ': 'bazo', 'label': 'Bazo', 'status': 'sin_hallazgos', 'text': NOTE_OK},
    {'organ': 'pancreas', 'label': 'Páncreas', 'status': 'sin_hallazgos', 'text': NOTE_OK},
    {'organ': 'suprarrenales', 'label': 'Suprarrenales', 'status': 'sin_hallazgos', 'text': NOTE_OK},
@@ -171,14 +226,17 @@ case = {
    {'organ': 'intestino', 'label': 'Intestino', 'status': 'sin_hallazgos', 'text': NOTE_OK + ' (salvo la calcificación H5).'},
    {'organ': 'vejiga', 'label': 'Vejiga', 'status': 'sin_hallazgos', 'text': NOTE_OK},
    {'organ': 'prostata', 'label': 'Próstata', 'status': 'sin_hallazgos', 'text': NOTE_OK},
-   {'organ': 'esqueleto', 'label': 'Esqueleto', 'status': 'sin_hallazgos', 'text': NOTE_OK},
+   {'organ': 'esqueleto', 'label': 'Columna, sacro, sacroilíacas y caderas', 'status': 'sin_hallazgos', 'text': 'Alineación normal, sin fracturas ni lesiones líticas/blásticas; densidad trabecular normal (T11–L5 de 257 a 314 UH). Posible nódulo de Schmorl de ~5 mm en T11–T12 (confianza baja a media). Ver ficha Columna (interpretación por IA).'},
    {'organ': 'bases_pulmonares', 'label': 'Bases pulmonares', 'status': 'sin_hallazgos', 'text': NOTE_OK},
-   {'organ': 'lipomas_quistes', 'label': 'Lipomas y quistes', 'status': 'sin_hallazgos', 'text': 'No se observaron lipomas ni quistes (interpretación por IA).'}],
+   {'organ': 'lipomas_quistes', 'label': 'Lipomas y quistes', 'status': 'sin_hallazgos', 'text': 'El paciente refiere bultos; no se identificó ninguno con seguridad (confianza media). La grasa dorsal es delgada, el estudio es en decúbito y los lipomas pequeños o planos pueden no distinguirse o quedar fuera del campo. Se recomienda ultrasonido de partes blandas dirigido (interpretación por IA).'}],
  'limitations': [
    'No hay reporte oficial de radiólogo en el disco del estudio; los puntos de este visor son interpretación por IA, no un diagnóstico médico, y las medidas son aproximadas.',
    'La revisión se hizo con cortes cada ≈ 12 mm, por lo que algo pequeño pudo pasarse.',
    'No se precisó el segmento ni el cáliz exacto de cada lito. Ninguno obstruye y no hay hidronefrosis.',
-   'Modelo 3D: solo se segmentaron riñones, focos densos y esqueleto; el resto de la anatomía se consulta en los cortes reales del panel 2D.'],
+   'Campo del estudio: desde los muslos proximales hasta T8, el corazón y las bases pulmonares; cuello, columna cervical y músculos esternocleidomastoideos quedan fuera del campo.',
+   'La TC simple no descarta litos de colesterol no calcificados en la vesícula, hernias discales ni lesiones ligamentarias (esguinces): ultrasonido o resonancia si hay síntomas.',
+   'TC no sincronizada con ECG: la calcificación cardíaca no es cuantificable (no es un score de calcio).',
+   'Modelo 3D: solo se segmentaron riñones, vesícula, focos densos y esqueleto; el resto de la anatomía se consulta en los cortes reales del panel 2D.'],
  'review_points': [
    {'text': 'Que un radiólogo emita el reporte oficial y confirme número, tamaño y ubicación calicial de los litos.', 'source': 'interpretacion_ia'},
    {'text': 'Aclarar si los focos B del riñón derecho (cortes 384 y 390) son uno o dos litos.', 'source': 'interpretacion_ia'},
@@ -189,4 +247,4 @@ case = {
 }
 open(f'{PRIV}/case.json', 'w').write(json.dumps(case, ensure_ascii=False))
 
-print('Datos privados listos en', PRIV, '-> ahora: AR_MEDICO_PASSWORD=... CASE_PASSWORD='PRIMER NOMBRE PRIMER APELLIDO' python3 tools/build_site.py')
+print('Datos privados listos en', PRIV, '-> ahora: python3 tools/build_site.py (AR_MEDICO_PASSWORD y CASE_PASSWORD por entorno)')
