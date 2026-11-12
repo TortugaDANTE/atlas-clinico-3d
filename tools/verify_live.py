@@ -6,8 +6,9 @@ B = sys.argv[1]; phone = len(sys.argv) > 2; PW = os.environ['AR_MEDICO_PASSWORD'
 get = lambda p: urllib.request.urlopen(urllib.request.Request(B + p, headers={'User-Agent': 'verify'})).read()
 res = []
 def check(c, m): res.append(bool(c)); print(('PASS ' if c else 'FAIL ') + m)
-idx = json.loads(get('vault/index.json')); files = idx['cases']['c.bin']['files'] + ['k.bin', 'd.bin', 'g.bin', 'ga.bin', 'c.bin', 'm.bin', 'v.bin']
+idx = json.loads(get('vault/index.json')); raw_idx = get('vault/index.json').decode(); files = idx['cases']['c.bin']['files'] + ['k.bin', 'd.bin', 'g.bin', 'ga.bin', 'c.bin', 'm.bin', 'v.bin']
 bad = [f for f in set(files) if re.search(rb'glTF|"findings"|"position_mm"|"patient"|"organs"|"schema"|generic_abdomen|\x89PNG|JFIF', get('vault/' + f)[:30000])]
+XU0 = json.load(open('/workspace/_private_ar_medico/extra_users.json')); check(idx['v'] == 3 and len(idx['users']) == 1 + len(XU0) and not any(u_.lower() in raw_idx.lower() or p_ in raw_idx for u_, p_ in XU0.items()), f"index.json: {len(idx['users'])} envolturas, sin usuarios ni contraseñas en claro")
 check(not bad, f'vault: {len(set(files))} archivos .bin sin texto/estructura legible {bad or ""}')
 text = b''.join(get(p) for p in ['index.html', 'js/main.js', 'js/clinical.js', 'js/edit.js', 'js/unlock.js', 'js/pdf.js', 'css/style.css', 'robots.txt']) + json.dumps(idx).encode()
 _tok = '|'.join(re.escape(x) for x in CPW.split()).encode(); check(not re.search(rb'(?i)(' + _tok + rb')|lectura_organos', text), 'sitio público (html/js/css/index): sin nombre del paciente ni datos del caso')
@@ -26,7 +27,7 @@ with sync_playwright() as p:
     check('Contraseña del caso incorrecta' in pg.inner_text('#gateMsg'), 'contraseña del caso incorrecta -> rechazada')
     pg.fill('#gatePw', CPW.lower().replace(' ', '  ')); pg.press('#gatePw', 'Enter'); pg.wait_for_function("window.__case==='c.bin'", timeout=180000); pg.wait_for_timeout(2500)
     st = pg.evaluate("({n:viewer.organs.size,auto:[...viewer.organs.values()].filter(o=>o.def.auto).length,read:[...viewer.organs.values()].filter(o=>o.def.reading).length,f:viewer.findings.map(f=>f.id),url:location.href,ls:Object.keys(localStorage).length,ss:Object.keys(sessionStorage).length})")
-    check(st['n'] >= 60 and st['auto'] >= 50 and 'H6' not in st['f'] and 'H9' in st['f'], f"caso real abierto con botón+contraseña: organos={st['n']} (automáticos {st['auto']}, con ficha {st['read']}), hallazgos={st['f']}")
+    check(st['n'] >= 60 and st['auto'] >= 50 and {'H6','H9','H10','H11','H12'} <= set(st['f']) and len(st['f']) == 12, f"caso real abierto con botón+contraseña: organos={st['n']} (automáticos {st['auto']}, con ficha {st['read']}), hallazgos={st['f']}")
     check(st['url'].rstrip('/') == B.rstrip('/') and not st['ls'] and not st['ss'], 'URL limpia y sin localStorage/sessionStorage con el caso abierto')
     pg.click('#mnav [data-sheet="clinic"]' if phone else '#leftTabs [data-tab="clinic"]')
     pg.wait_for_timeout(1500); nf = pg.locator('#tab-clinic .ficha').count(); check(nf == 16, f'fichas clínicas: {nf}')
@@ -40,5 +41,18 @@ with sync_playwright() as p:
     pg.click('#btnLock'); pg.wait_for_function("window.__case==='d.bin'", timeout=60000); check(not pg.evaluate("document.getElementById('tabClinic').offsetParent") or phone, 'volver al ejemplo: sin pestaña Clínicos')
     pg.click('#btnLogout'); pg.wait_for_selector('#gatePw'); check(pg.evaluate("!window.viewer?.findings?.length && !document.getElementById('gate').hidden"), 'Cerrar sesión -> pantalla de contraseña, sin datos en memoria')
     real = [e for e in errs if 'favicon' not in e]; print('errores de consola:', real[:5] or 'ninguno'); check(not real, 'sin errores de consola')
+    # usuario adicional (envoltura propia): abre el sitio; contraseña de otro usuario / sin usuario se rechaza
+    XU = json.load(open('/workspace/_private_ar_medico/extra_users.json')); XUSER, XPW = next(iter(XU.items()))
+    def attempt(user, pw, ok_expected, label):
+        c2 = b.new_context(**kw); q = c2.new_page(); q.goto(B); q.wait_for_selector('#gatePw')
+        if user: q.fill('#gateUser', user)
+        q.fill('#gatePw', pw); q.press('#gatePw', 'Enter')
+        if ok_expected: q.wait_for_function('window.__ready===true', timeout=120000); r = q.evaluate("window.__case") == 'd.bin' and q.locator('#btnLogout').is_visible()
+        else: q.wait_for_selector('#gateMsg.err', timeout=120000); r = not q.evaluate('window.__ready')
+        check(r, label); c2.close()
+    attempt(XUSER, XPW, True, 'usuario adicional + su contraseña abre el sitio')
+    attempt('', XPW, False, 'sin usuario + contraseña del usuario adicional -> rechazado')
+    attempt(XUSER, PW, False, 'usuario adicional + contraseña del titular -> rechazado')
+    attempt('NOEXISTE', XPW, False, 'usuario inexistente -> rechazado')
     b.close()
 print(f'\nRESULTADO {suf}: {sum(res)}/{len(res)} OK'); sys.exit(0 if all(res) else 1)
