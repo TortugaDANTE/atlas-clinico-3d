@@ -1,0 +1,707 @@
+{
+ "schema": "atlas-clinico/case@1",
+ "example": true,
+ "case": {
+  "id": "EJEMPLO-001",
+  "title": "Caso de ejemplo",
+  "subtitle": "Microlitiasis renal bilateral + calcificación extrarrenal + lipoma",
+  "patient": "Paciente ficticio (adulto)",
+  "study": "TC simple de abdomen · SINTÉTICA (modelo genérico)",
+  "date": "—",
+  "equipment": "—",
+  "institution": "—",
+  "general_summary": "EJEMPLO: microlitiasis renal bilateral no obstructiva; calcificación mesentérica aislada; calcificación de pared abdominal; lipoma subcutáneo. Resumen redactado para la demo, no es un diagnóstico.",
+  "disclaimer": "Demo con datos de ejemplo. Herramienta de visualización, no es dispositivo médico ni diagnóstico.",
+  "report_available": false
+ },
+ "model": {
+  "units": "mm",
+  "axes": "x=izquierda del paciente, y=craneal, z=anterior",
+  "transform_matrix": null,
+  "organs": [
+   {
+    "id": "piel",
+    "label": "Piel y contorno corporal",
+    "system": "cuerpo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "piel"
+    },
+    "tex": "skin",
+    "color": "#d9a98f",
+    "explode_mm": [
+     0,
+     0,
+     0
+    ],
+    "slice": {
+     "gray": 0.3,
+     "order": 0
+    },
+    "shell": true,
+    "opacity": 0.16,
+    "default_visible": true,
+    "pick": false
+   },
+   {
+    "id": "pared_abdominal",
+    "label": "Pared abdominal (músculo)",
+    "system": "muscular",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "pared_abdominal"
+    },
+    "tex": "wall",
+    "color": "#a85a4e",
+    "explode_mm": [
+     0,
+     0,
+     0
+    ],
+    "slice": {
+     "gray": 0.46,
+     "order": 1
+    },
+    "shell": true,
+    "opacity": 0.2,
+    "default_visible": true,
+    "pick": false
+   },
+   {
+    "id": "grasa_visceral",
+    "label": "Cavidad peritoneal / grasa visceral",
+    "system": "cuerpo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "grasa_visceral"
+    },
+    "tex": "fat",
+    "color": "#e9cf7a",
+    "explode_mm": [
+     0,
+     0,
+     0
+    ],
+    "slice": {
+     "gray": 0.24,
+     "order": 2
+    },
+    "shell": true,
+    "opacity": 0.0,
+    "default_visible": false,
+    "pick": false,
+    "hidden_in_list": true,
+    "slice_only": true
+   },
+   {
+    "id": "musculos",
+    "label": "Psoas y músculos paravertebrales",
+    "system": "muscular",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "musculos"
+    },
+    "tex": "muscle",
+    "color": "#8e2f2b",
+    "explode_mm": [
+     0,
+     0,
+     -60
+    ],
+    "slice": {
+     "gray": 0.5,
+     "order": 10
+    }
+   },
+   {
+    "id": "columna",
+    "label": "Columna vertebral",
+    "system": "oseo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "columna"
+    },
+    "tex": "bone",
+    "color": "#e6dcc3",
+    "explode_mm": [
+     0,
+     0,
+     -95
+    ],
+    "slice": {
+     "gray": 0.9,
+     "order": 60
+    }
+   },
+   {
+    "id": "costillas",
+    "label": "Costillas",
+    "system": "oseo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "costillas"
+    },
+    "tex": "bone",
+    "color": "#e6dcc3",
+    "explode_mm": [
+     0,
+     25,
+     55
+    ],
+    "slice": {
+     "gray": 0.9,
+     "order": 60
+    }
+   },
+   {
+    "id": "pelvis",
+    "label": "Pelvis",
+    "system": "oseo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "pelvis"
+    },
+    "tex": "bone",
+    "color": "#e6dcc3",
+    "explode_mm": [
+     0,
+     -70,
+     0
+    ],
+    "slice": {
+     "gray": 0.9,
+     "order": 60
+    }
+   },
+   {
+    "id": "rinon_derecho",
+    "label": "Riñón derecho",
+    "system": "urinario",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "rinon_derecho"
+    },
+    "tex": "kidney",
+    "color": "#8a3b30",
+    "explode_mm": [
+     -125,
+     10,
+     -25
+    ],
+    "slice": {
+     "gray": 0.6,
+     "order": 30
+    },
+    "tex_repeat": [
+     3,
+     3
+    ]
+   },
+   {
+    "id": "rinon_izquierdo",
+    "label": "Riñón izquierdo",
+    "system": "urinario",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "rinon_izquierdo"
+    },
+    "tex": "kidney",
+    "color": "#8a3b30",
+    "explode_mm": [
+     125,
+     10,
+     -25
+    ],
+    "slice": {
+     "gray": 0.6,
+     "order": 30
+    },
+    "tex_repeat": [
+     3,
+     3
+    ]
+   },
+   {
+    "id": "colector_derecho",
+    "label": "Sistema colector derecho",
+    "system": "urinario",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "colector_derecho"
+    },
+    "tex": "collecting",
+    "color": "#e7d27a",
+    "explode_mm": [
+     -125,
+     10,
+     -25
+    ],
+    "slice": {
+     "gray": 0.4,
+     "order": 35
+    },
+    "follows": "rinon_derecho"
+   },
+   {
+    "id": "colector_izquierdo",
+    "label": "Sistema colector izquierdo",
+    "system": "urinario",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "colector_izquierdo"
+    },
+    "tex": "collecting",
+    "color": "#e7d27a",
+    "explode_mm": [
+     125,
+     10,
+     -25
+    ],
+    "slice": {
+     "gray": 0.4,
+     "order": 35
+    },
+    "follows": "rinon_izquierdo"
+   },
+   {
+    "id": "ureteres",
+    "label": "Uréteres",
+    "system": "urinario",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "ureteres"
+    },
+    "tex": "collecting",
+    "color": "#e3c46a",
+    "explode_mm": [
+     0,
+     -35,
+     -30
+    ],
+    "slice": {
+     "gray": 0.42,
+     "order": 35
+    }
+   },
+   {
+    "id": "vejiga",
+    "label": "Vejiga",
+    "system": "urinario",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "vejiga"
+    },
+    "tex": "bladder",
+    "color": "#d4948f",
+    "explode_mm": [
+     0,
+     -65,
+     70
+    ],
+    "slice": {
+     "gray": 0.4,
+     "order": 30
+    }
+   },
+   {
+    "id": "aorta",
+    "label": "Aorta y ramas",
+    "system": "vascular",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "aorta"
+    },
+    "tex": "artery",
+    "color": "#b3261e",
+    "explode_mm": [
+     45,
+     0,
+     -45
+    ],
+    "slice": {
+     "gray": 0.62,
+     "order": 40
+    }
+   },
+   {
+    "id": "vena_cava",
+    "label": "Vena cava y ramas",
+    "system": "vascular",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "vena_cava"
+    },
+    "tex": "vein",
+    "color": "#3a4f9c",
+    "explode_mm": [
+     -45,
+     0,
+     -45
+    ],
+    "slice": {
+     "gray": 0.58,
+     "order": 40
+    }
+   },
+   {
+    "id": "higado",
+    "label": "Hígado",
+    "system": "digestivo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "higado"
+    },
+    "tex": "liver",
+    "color": "#7a3226",
+    "explode_mm": [
+     -135,
+     55,
+     55
+    ],
+    "slice": {
+     "gray": 0.57,
+     "order": 30
+    }
+   },
+   {
+    "id": "vesicula",
+    "label": "Vesícula biliar",
+    "system": "digestivo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "vesicula"
+    },
+    "tex": "gall",
+    "color": "#4f7a3a",
+    "explode_mm": [
+     -115,
+     5,
+     95
+    ],
+    "slice": {
+     "gray": 0.38,
+     "order": 32
+    }
+   },
+   {
+    "id": "bazo",
+    "label": "Bazo",
+    "system": "digestivo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "bazo"
+    },
+    "tex": "spleen",
+    "color": "#5e2b3c",
+    "explode_mm": [
+     125,
+     60,
+     -25
+    ],
+    "slice": {
+     "gray": 0.55,
+     "order": 30
+    }
+   },
+   {
+    "id": "estomago",
+    "label": "Estómago",
+    "system": "digestivo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "estomago"
+    },
+    "tex": "stomach",
+    "color": "#c98a82",
+    "explode_mm": [
+     95,
+     90,
+     95
+    ],
+    "slice": {
+     "gray": 0.47,
+     "order": 30
+    }
+   },
+   {
+    "id": "pancreas",
+    "label": "Páncreas",
+    "system": "digestivo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "pancreas"
+    },
+    "tex": "pancreas",
+    "color": "#d2a46a",
+    "explode_mm": [
+     0,
+     70,
+     60
+    ],
+    "slice": {
+     "gray": 0.5,
+     "order": 31
+    }
+   },
+   {
+    "id": "colon",
+    "label": "Colon",
+    "system": "digestivo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "colon"
+    },
+    "tex": "colon",
+    "color": "#c78a72",
+    "explode_mm": [
+     0,
+     -45,
+     115
+    ],
+    "slice": {
+     "gray": 0.46,
+     "order": 29
+    }
+   },
+   {
+    "id": "intestino_delgado",
+    "label": "Intestino delgado",
+    "system": "digestivo",
+    "mesh": {
+     "file": "assets/generic_abdomen.glb",
+     "node": "intestino_delgado"
+    },
+    "tex": "intestine",
+    "color": "#d99a8e",
+    "explode_mm": [
+     0,
+     -85,
+     135
+    ],
+    "slice": {
+     "gray": 0.45,
+     "order": 28
+    }
+   }
+  ]
+ },
+ "findings": [
+  {
+   "id": "H1",
+   "type": "litiasis_renal",
+   "title": "Cálculo renal derecho · foco A",
+   "organ": "rinon_derecho",
+   "location": "Riñón derecho, cáliz inferior",
+   "position_mm": [
+    -63,
+    -18,
+    -45
+   ],
+   "size_mm": 2.5,
+   "hu_max": 620,
+   "note": "Imagen hiperdensa puntiforme sin hidronefrosis asociada. Dato de EJEMPLO.",
+   "source": "interpretacion_ia",
+   "callout": {
+    "offset_mm": [
+     -55,
+     -5,
+     40
+    ]
+   }
+  },
+  {
+   "id": "H2",
+   "type": "litiasis_renal",
+   "title": "Cálculo renal derecho · foco B",
+   "organ": "rinon_derecho",
+   "location": "Riñón derecho, polo inferior",
+   "position_mm": [
+    -66,
+    -34,
+    -46
+   ],
+   "size_mm": 3.5,
+   "hu_max": 980,
+   "note": "Podría corresponder a uno o dos litos contiguos; confirmar número y tamaño. Dato de EJEMPLO.",
+   "source": "interpretacion_ia",
+   "callout": {
+    "offset_mm": [
+     -60,
+     -40,
+     40
+    ]
+   }
+  },
+  {
+   "id": "H3",
+   "type": "litiasis_renal",
+   "title": "Cálculo renal izquierdo",
+   "organ": "rinon_izquierdo",
+   "location": "Riñón izquierdo, cáliz inferior",
+   "position_mm": [
+    66,
+    5,
+    -46
+   ],
+   "size_mm": 2.0,
+   "hu_max": 710,
+   "note": "Lito no obstructivo. Dato de EJEMPLO.",
+   "source": "interpretacion_ia",
+   "callout": {
+    "offset_mm": [
+     60,
+     -45,
+     40
+    ]
+   }
+  },
+  {
+   "id": "H4",
+   "type": "calcificacion_extrarrenal",
+   "title": "Calcificación extrarrenal (mesenterio)",
+   "organ": "intestino_delgado",
+   "location": "Mesenterio / asa, a la derecha de la línea media, nivel lumbar bajo",
+   "position_mm": [
+    -35,
+    -85,
+    34
+   ],
+   "size_mm": 10,
+   "hu_max": 1400,
+   "note": "Conglomerado de calcificaciones fuera de la vía urinaria. Diferenciar ganglio calcificado vs. contenido intestinal. Dato de EJEMPLO.",
+   "source": "interpretacion_ia",
+   "callout": {
+    "offset_mm": [
+     -70,
+     -85,
+     70
+    ]
+   }
+  },
+  {
+   "id": "H5",
+   "type": "calcificacion_pared",
+   "title": "Calcificación en pared abdominal",
+   "organ": "pared_abdominal",
+   "location": "Músculo de la pared lateral derecha",
+   "position_mm": [
+    -134,
+    0,
+    30
+   ],
+   "size_mm": 9,
+   "hu_max": 800,
+   "note": "Calcificación intramuscular focal. Valorar antecedente de inyecciones o trauma. Dato de EJEMPLO.",
+   "source": "interpretacion_ia",
+   "callout": {
+    "offset_mm": [
+     65,
+     50,
+     60
+    ]
+   }
+  },
+  {
+   "id": "H6",
+   "type": "lipoma",
+   "title": "Lipoma subcutáneo (ejemplo)",
+   "organ": "piel",
+   "location": "Tejido subcutáneo, flanco derecho",
+   "position_mm": [
+    -157,
+    -35,
+    -22
+   ],
+   "size_mm": [
+    22,
+    38,
+    30
+   ],
+   "hu_max": null,
+   "hu_mean": -95,
+   "note": "Lesión ovalada de densidad grasa, bien delimitada. Dato de EJEMPLO para demostrar el tipo de hallazgo.",
+   "source": "reporte",
+   "callout": {
+    "offset_mm": [
+     25,
+     -95,
+     50
+    ]
+   },
+   "lesion": {
+    "kind": "lipoma",
+    "dims_mm": [
+     11,
+     19,
+     15
+    ]
+   }
+  }
+ ],
+ "organ_notes": [
+  {
+   "organ": "higado",
+   "status": "sin_hallazgos",
+   "text": "Sin hallazgos relevantes (ejemplo)."
+  },
+  {
+   "organ": "bazo",
+   "status": "sin_hallazgos",
+   "text": "Sin hallazgos relevantes (ejemplo)."
+  },
+  {
+   "organ": "pancreas",
+   "status": "sin_hallazgos",
+   "text": "Sin hallazgos relevantes (ejemplo)."
+  },
+  {
+   "organ": "vesicula",
+   "status": "sin_hallazgos",
+   "text": "Sin hallazgos relevantes (ejemplo)."
+  },
+  {
+   "organ": "aorta",
+   "status": "sin_hallazgos",
+   "text": "Calibre conservado (ejemplo)."
+  },
+  {
+   "organ": "vejiga",
+   "status": "sin_hallazgos",
+   "text": "Sin hallazgos relevantes (ejemplo)."
+  },
+  {
+   "organ": "columna",
+   "status": "sin_hallazgos",
+   "text": "Sin alteraciones relevantes (ejemplo)."
+  }
+ ],
+ "review_points": [
+  {
+   "text": "Que un radiólogo emita el reporte oficial y confirme número, tamaño y ubicación calicial de los litos.",
+   "source": "interpretacion_ia"
+  },
+  {
+   "text": "Aclarar si los focos B del riñón derecho son uno o dos litos.",
+   "source": "interpretacion_ia"
+  },
+  {
+   "text": "Definir la naturaleza de la calcificación mesentérica (ganglio calcificado vs. contenido intestinal).",
+   "source": "interpretacion_ia"
+  },
+  {
+   "text": "Valorar antecedente para la calcificación de pared abdominal (inyecciones, trauma).",
+   "source": "interpretacion_ia"
+  },
+  {
+   "text": "Estudio metabólico de litiasis e hidratación, a criterio del urólogo.",
+   "source": "interpretacion_ia"
+  }
+ ],
+ "credits": {
+  "model": "Modelo anatómico genérico y esquemático generado de forma procedural para esta demo (sin datos de pacientes). Licencia CC0 1.0.",
+  "libs": [
+   "three.js r160 (MIT)",
+   "@google/model-viewer 3.5.0 (Apache-2.0)"
+  ]
+ }
+}

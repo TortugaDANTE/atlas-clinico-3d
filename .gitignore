@@ -1,0 +1,14 @@
+# Datos reales EN CLARO: nunca se versionan
+_private*/
+tomo/
+*.npy
+*.stl
+*.dcm
+*.gz
+!vendor/**/*.gz
+previews/real_*
+node_modules/
+__pycache__/
+*.pyc
+.env
+*.log
