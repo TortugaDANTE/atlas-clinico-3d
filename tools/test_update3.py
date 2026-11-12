@@ -4,7 +4,7 @@ Uso: python3 tools/test_update3.py URL_BASE [phone]"""
 import os, sys, json, re, subprocess, time
 from playwright.sync_api import sync_playwright
 B = sys.argv[1]; phone = len(sys.argv) > 2; PW = os.environ['AR_MEDICO_PASSWORD']; CPW = os.environ['CASE_PASSWORD']
-suf = 'phone' if phone else 'desktop'; P = '/workspace/ar-medico/previews/'; D = '/workspace/_private_ar_medico/test_out/'; os.makedirs(D, exist_ok=True)
+suf = 'phone' if phone else 'desktop'; P = '/workspace/ar-atlas/previews/'; D = '/workspace/_private_ar_medico/test_out/'; os.makedirs(D, exist_ok=True)
 ok = lambda c, m: print(('PASS ' if c else 'FAIL ') + m) or c
 res = []
 def check(c, m): res.append(bool(c)); ok(c, m)

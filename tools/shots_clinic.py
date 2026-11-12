@@ -2,7 +2,7 @@
 import os, sys
 from playwright.sync_api import sync_playwright
 B = sys.argv[1]; phone = len(sys.argv) > 2; pw = os.environ['AR_MEDICO_PASSWORD']; cpw = os.environ['CASE_PASSWORD']
-OUT = '/workspace/ar-medico/previews/real_'
+OUT = '/workspace/ar-atlas/previews/real_'
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--ignore-gpu-blocklist'])
     ctx = b.new_context(viewport={'width': 390, 'height': 800} if phone else {'width': 1280, 'height': 800}, device_scale_factor=2 if phone else 1, is_mobile=phone, has_touch=phone)
@@ -22,5 +22,5 @@ with sync_playwright() as p:
         with pg.expect_download() as dl: pg.click('#tab-clinic [data-dl="lab-ego"]')
         d = dl.value; d.save_as('/tmp/dl.md'); print('descarga:', d.suggested_filename, os.path.getsize('/tmp/dl.md'), 'bytes')
         pg.evaluate("window.print=()=>{}"); pg.click('#tab-clinic [data-print]'); pg.wait_for_timeout(800); pg.emulate_media(media='print')
-        pg.pdf(path='/workspace/ar-medico/previews/real_6_fichas_imprimir_desktop.pdf', format='A4', print_background=True); print('pdf ok')
+        pg.pdf(path='/workspace/ar-atlas/previews/real_6_fichas_imprimir_desktop.pdf', format='A4', print_background=True); print('pdf ok')
     print('errores:', errs or 'ninguno')

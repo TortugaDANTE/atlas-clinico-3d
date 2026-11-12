@@ -319,22 +319,22 @@ addEventListener('resize', updateInsets); updateInsets();
 const CANCEL = Symbol('cancel');
 // Pantalla de contraseña reutilizable: action(valor, onProgress) debe lanzar Error si la clave es incorrecta. Las contraseñas solo viven en el campo y se borran al terminar.
 function gate(action, o = {}) {
-  document.body.classList.add('gated'); const g = $('#gate'), inp = $('#gatePw'), msg = $('#gateMsg'), btn = $('#gateGo'), back = $('#gateBack');
+  document.body.classList.add('gated'); const g = $('#gate'), usr = $('#gateUser'), inp = $('#gatePw'), msg = $('#gateMsg'), btn = $('#gateGo'), back = $('#gateBack');
   $('#gateTitle').textContent = o.title || 'Acceso privado';
   $('#gateText').textContent = o.text || 'Este sitio es privado. Todo el contenido está cifrado (AES-256-GCM) y se descifra únicamente en tu navegador; la contraseña no se envía a ningún servidor.';
   inp.placeholder = o.placeholder || 'Contraseña'; inp.setAttribute('aria-label', inp.placeholder); inp.autocomplete = 'new-password';
   back.hidden = !o.back; btn.textContent = o.button || 'Entrar'; btn.disabled = false; msg.textContent = ''; inp.value = '';
   $('#gateShow').checked = false; inp.type = 'password'; $('#gateShow').onchange = e => { inp.type = e.target.checked ? 'text' : 'password'; };
-  g.hidden = false; inp.focus();
+  usr.hidden = !o.user; usr.value = ''; g.hidden = false; (o.user ? usr : inp).focus();
   return new Promise(res => {
-    const close = () => { inp.value = ''; g.hidden = true; document.body.classList.remove('gated'); };
+    const close = () => { inp.value = ''; usr.value = ''; g.hidden = true; document.body.classList.remove('gated'); };
     const go = async () => {
       if (!inp.value) return; btn.disabled = true; msg.textContent = 'Derivando clave…'; msg.className = 'gate-msg';
       await new Promise(r => setTimeout(r, 30));
-      try { const v = await action(inp.value, t => msg.textContent = t); close(); res(v); }
+      try { const v = await action(inp.value, t => msg.textContent = t, usr.value); close(); res(v); }
       catch (e) { msg.textContent = e.message; msg.className = 'gate-msg err'; btn.disabled = false; inp.select(); }
     };
-    btn.onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; back.onclick = () => { close(); res(CANCEL); };
+    btn.onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; usr.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); inp.focus(); } }; back.onclick = () => { close(); res(CANCEL); };
   });
 }
 // Ventana modal sencilla (edición/historial)
@@ -358,7 +358,7 @@ function teardown() {
 function wipeAll() {
   stopSession(); try { teardown(); } catch (e) { }
   vault?.lock(); vault = null; REAL = false;
-  $$('.overlay').forEach(o => o.hidden = true); $('#gatePw').value = ''; document.querySelector('.lightbox')?.remove();
+  $$('.overlay').forEach(o => o.hidden = true); $('#gatePw').value = ''; $('#gateUser').value = ''; document.querySelector('.lightbox')?.remove();
   document.body.classList.add('gated'); $('#gate').hidden = false; $('#btnLogout').hidden = true;
 }
 function logout(reason) { wipeAll(); history.replaceState(reason ? { bye: reason } : null, '', location.pathname); location.reload(); }
@@ -404,7 +404,7 @@ async function switchCase() {
 (async () => {
   try {
     // Todo el sitio (demo incluida) está cifrado: la clave vive solo en memoria; luego se abre el ejemplo y, con botón + contraseña del caso, el caso real
-    vault = await gate((pw, t) => unlock('vault/', pw, t), BYE ? { text: `Sesión cerrada por ${BYE}. Escribe la contraseña para volver a entrar.` } : {});
+    vault = await gate((pw, t, u) => unlock('vault/', pw, t, u), BYE ? { user: true, text: `Sesión cerrada por ${BYE}. Escribe tu usuario y contraseña para volver a entrar.` } : { user: true });
     $('#btnLogout').hidden = false; startSession(why => logout(why));
     await showCase('d.bin');
   } catch (e) { console.error(e); errors.push(String(e)); toast('Error al cargar: ' + e.message, 15000); }

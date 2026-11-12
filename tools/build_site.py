@@ -13,7 +13,18 @@ norm = lambda x: re.sub(r'\s+', ' ', ''.join(c for c in unicodedata.normalize('N
 pw = unicodedata.normalize('NFC', pw).strip()  # igual que el navegador: NFC + sin espacios al inicio/fin (sigue distinguiendo mayúsculas)
 os.makedirs(OUT, exist_ok=True)
 for f in os.listdir(OUT): os.remove(f'{OUT}/{f}')
-salt = secrets.token_bytes(16); key = hashlib.pbkdf2_hmac('sha256', pw.encode('utf-8'), salt, ITER, 32); del pw
+# Acceso multiusuario: llave maestra aleatoria (cifra todo); cada usuario tiene su envoltura PBKDF2(USUARIO\0contraseña, sal propia, 1 M it.) -> AES-GCM(llave maestra).
+# Usuarios adicionales: JSON {"USUARIO": "contraseña"} en EXTRA_USERS_FILE (por defecto /workspace/_private_ar_medico/extra_users.json, FUERA del repo, modo 600). Nunca se imprimen ni se versionan.
+def _mkwrap(u_, p_):
+    us = secrets.token_bytes(16); kek = hashlib.pbkdf2_hmac('sha256', (u_ + '\0' + p_).encode('utf-8'), us, ITER, 32); iv_ = secrets.token_bytes(12)
+    return {'salt': us.hex(), 'iterations': ITER, 'wrap': (iv_ + AESGCM(kek).encrypt(iv_, key, b'master|wrap1')).hex()}
+USERS = {'DANTE': pw}; _xf = os.environ.get('EXTRA_USERS_FILE', f'{PRIV}/extra_users.json')
+if os.path.exists(_xf):
+    assert (os.stat(_xf).st_mode & 0o077) == 0, 'EXTRA_USERS_FILE debe ser modo 600'
+    for u_, p_ in json.load(open(_xf)).items():
+        u_ = unicodedata.normalize('NFC', u_).strip().upper(); assert u_ and u_ not in USERS, 'usuario vacío o repetido'; USERS[u_] = unicodedata.normalize('NFC', p_).strip()
+key = secrets.token_bytes(32); WRAPS = [_mkwrap(u_, p_) for u_, p_ in USERS.items()]; del pw, USERS
+secrets.SystemRandom().shuffle(WRAPS)
 aes = AESGCM(key)
 csalt = secrets.token_bytes(16); ckey = hashlib.pbkdf2_hmac('sha256', norm(cpw).encode('utf-8'), csalt, ITER, 32); del cpw
 caes = AESGCM(ckey); CASE_FILES = {'c.bin', 'm.bin', 'v.bin', 'ck.bin'}  # + imágenes (i1.bin…) según los documentos clínicos
@@ -65,6 +76,6 @@ if os.path.exists(AN):
     case['anatomy'] = {'segmentation': f'TotalSegmentator (modelo total, {RES})', 'structures': len(an['organs']), 'checks': an.get('checks'), 'fat_ml': an.get('fat_ml')}
 for nm, data in IMGS.items(): enc(nm, data)
 enc('ck.bin', b'atlas-clinico-3d:case-ok'); enc('c.bin', json.dumps(case, ensure_ascii=False).encode()); enc('m.bin', rd(f'{PRIV}/model.glb')); enc('v.bin', rd(f'{PRIV}/volume.bin.gz'))
-json.dump({'v': 2, 'ver': secrets.token_hex(6), 'cipher': 'AES-256-GCM', 'kdf': 'PBKDF2-SHA256', 'iterations': ITER, 'salt': salt.hex(), 'check': 'k.bin', 'aad_suffix': '|v1',
+json.dump({'v': 3, 'ver': secrets.token_hex(6), 'cipher': 'AES-256-GCM', 'kdf': 'PBKDF2-SHA256', 'iterations': ITER, 'users': WRAPS, 'check': 'k.bin', 'aad_suffix': '|v1',
            'cases': {'c.bin': {'salt': csalt.hex(), 'iterations': ITER, 'check': 'ck.bin', 'files': sorted(CASE_FILES), 'aad_suffix': '|case1'}}}, open(f'{OUT}/index.json', 'w'))
 print('vault OK:', sorted(os.listdir(OUT)))
