@@ -12,3 +12,5 @@ __pycache__/
 *.pyc
 .env
 *.log
+previews/site_*
+previews/real_*
