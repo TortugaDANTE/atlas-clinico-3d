@@ -5,7 +5,7 @@ B = sys.argv[1]; pw = os.environ['AR_MEDICO_PASSWORD']; cpw = os.environ['CASE_P
 def get(p): return urllib.request.urlopen(urllib.request.Request(B + p, headers={'User-Agent': 'verify'})).read()
 idx = json.loads(get('vault/index.json')); print('index:', {k: v for k, v in idx.items() if k != 'salt'})
 bad = []
-for f in ['k.bin', 'ck.bin', 'd.bin', 'g.bin', 'ga.bin', 'c.bin', 'm.bin', 'v.bin']:
+for f in ['k.bin', 'ck.bin', 'd.bin', 'g.bin', 'ga.bin', 'c.bin', 'm.bin', 'v.bin', 'i1.bin', 'i2.bin', 'i3.bin', 'i4.bin', 'i5.bin']:
     d = get('vault/' + f)
     if re.search(rb'glTF|"findings"|"position_mm"|"patient"|"organs"|"schema"|generic_abdomen', d[:20000]): bad.append(f)
 print('vault/*.bin con texto/estructura legible:', bad or 'ninguno', '| bytes c.bin', len(get('vault/c.bin')))

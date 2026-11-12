@@ -14,6 +14,7 @@ with sync_playwright() as p:
     print('hallazgos 3D:', pg.evaluate('viewer?.findings?.length ?? window.viewer?.findings?.length'))
     pg.click('#mnClinic' if phone else '#btnClinic'); pg.wait_for_timeout(2500)
     pg.screenshot(path=f'{OUT}7_clinicos_cardiaco_prioridad_{suf}.png')
+    pg.evaluate("document.querySelectorAll('#tab-clinic img[data-img]').forEach(i=>i.loading='eager')"); pg.wait_for_timeout(2500)
     print('fichas:', pg.locator('#tab-clinic .ficha').count(), '| imágenes descifradas:', pg.evaluate("[...document.querySelectorAll('#tab-clinic img[data-img]')].filter(i=>i.naturalWidth>0).length"), '/', pg.locator('#tab-clinic img[data-img]').count())
     pg.click('#tab-clinic [data-fly="H8"]'); pg.wait_for_timeout(2500); pg.screenshot(path=f'{OUT}7b_corazon_3d_{suf}.png')
     pg.click('#tab-clinic [data-fly="H7"]') if not phone else None
