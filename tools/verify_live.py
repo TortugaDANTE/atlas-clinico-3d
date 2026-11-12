@@ -11,7 +11,7 @@ bad = [f for f in set(files) if re.search(rb'glTF|"findings"|"position_mm"|"pati
 XU0 = json.load(open('/workspace/_private_ar_medico/extra_users.json')); check(idx['v'] == 3 and len(idx['users']) == 1 + len(XU0) and not any(u_.lower() in raw_idx.lower() or p_ in raw_idx for u_, p_ in XU0.items()), f"index.json: {len(idx['users'])} envolturas, sin usuarios ni contraseñas en claro")
 check(not bad, f'vault: {len(set(files))} archivos .bin sin texto/estructura legible {bad or ""}')
 text = b''.join(get(p) for p in ['index.html', 'js/main.js', 'js/clinical.js', 'js/edit.js', 'js/unlock.js', 'js/pdf.js', 'css/style.css', 'robots.txt']) + json.dumps(idx).encode()
-_tok = '|'.join(re.escape(x) for x in CPW.split()).encode(); check(not re.search(rb'(?i)(' + _tok + rb')|lectura_organos', text), 'sitio público (html/js/css/index): sin nombre del paciente ni datos del caso')
+_tok = '|'.join(re.escape(x) for x in CPW.split()).encode(); check(not re.search(rb'(?i)(' + _tok + rb')|lectura_organos|informe-medgemma', text), 'sitio público (html/js/css/index): sin nombre del paciente ni datos del caso')
 check(b'caso=protegido' not in get('js/main.js'), 'main.js ya no depende de ?caso=protegido')
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--ignore-gpu-blocklist'])
@@ -30,9 +30,33 @@ with sync_playwright() as p:
     check(st['n'] >= 60 and st['auto'] >= 50 and {'H6','H9','H10','H11','H12'} <= set(st['f']) and len(st['f']) == 12, f"caso real abierto con botón+contraseña: organos={st['n']} (automáticos {st['auto']}, con ficha {st['read']}), hallazgos={st['f']}")
     check(st['url'].rstrip('/') == B.rstrip('/') and not st['ls'] and not st['ss'], 'URL limpia y sin localStorage/sessionStorage con el caso abierto')
     pg.click('#mnav [data-sheet="clinic"]' if phone else '#leftTabs [data-tab="clinic"]')
-    pg.wait_for_timeout(1500); nf = pg.locator('#tab-clinic .ficha').count(); check(nf == 16, f'fichas clínicas: {nf}')
+    pg.wait_for_timeout(1500); nf = pg.locator('#tab-clinic .ficha').count(); check(nf == 17, f'fichas clínicas: {nf}')
     pg.evaluate("document.querySelectorAll('#tab-clinic img[data-img]').forEach(i=>i.loading='eager')"); pg.wait_for_timeout(3000)
-    ni = pg.evaluate("[...document.querySelectorAll('#tab-clinic img[data-img]')].filter(i=>i.naturalWidth>0).length"); tot = pg.locator('#tab-clinic img[data-img]').count(); check(ni == tot and tot >= 10, f'imágenes cifradas descifradas: {ni}/{tot}')
+    ni = pg.evaluate("[...document.querySelectorAll('#tab-clinic img[data-img]')].filter(i=>i.naturalWidth>0).length"); tot = pg.locator('#tab-clinic img[data-img]').count(); check(ni == tot and tot == 14, f'imágenes cifradas descifradas: {ni}/{tot}')
+    ia = pg.evaluate("""() => {
+      const all = [...document.querySelectorAll('#tab-clinic .ficha')];
+      const f = all.find(el => (el.querySelector('.tt')?.innerText || el.innerText).includes('Informe IA (propuesta)'));
+      if (!f) return { found: false, withBtns: all.filter(el => el.querySelector('[data-docrev]')).length };
+      const imgs = [...f.querySelectorAll('img[data-img]')];
+      const det = f.querySelector('details.full'); if (det && !det.open) det.open = true;
+      f.scrollIntoView({block:'start'});
+      return {
+        found: true,
+        badge: (f.querySelector('.ia-rev .badge.ia')?.innerText || '').trim(),
+        confirm: !!f.querySelector('[data-docrev="confirmada"]'),
+        discard: !!f.querySelector('[data-docrev="descartada"]'),
+        imgs: imgs.length, imgsOk: imgs.filter(i => i.naturalWidth > 0).length,
+        withBtns: all.filter(el => el.querySelector('[data-docrev]')).length,
+      };
+    }""")
+    check(ia.get('found') and ia.get('badge') == 'PRELIMINAR' and ia.get('confirm') and ia.get('discard'), f"ficha Informe IA (propuesta) visible, PRELIMINAR, con Confirmar/Descartar: {ia}")
+    check(ia.get('withBtns') == 1, f"botones de revisión solo en el informe IA ({ia.get('withBtns')} fichas)")
+    check(ia.get('imgs') == 4 and ia.get('imgsOk') == 4, f"cortes del informe IA descifrados: {ia.get('imgsOk')}/{ia.get('imgs')}")
+    os.makedirs('/workspace/_private_ar_medico/test_out', exist_ok=True)
+    shot = f'/workspace/_private_ar_medico/test_out/live_informe_ia_{suf}.png'
+    pg.locator('#tab-clinic .ficha').filter(has_text='Informe IA (propuesta)').first.screenshot(path=shot)
+    PathPrev = '/workspace/ar-atlas/previews'; os.makedirs(PathPrev, exist_ok=True)
+    import shutil; shutil.copy2(shot, f'{PathPrev}/live_informe_ia_{suf}.png')
     with pg.expect_download(timeout=90000) as dl: pg.click('#tab-clinic [data-pdf]')
     f = dl.value; path = f'/workspace/_private_ar_medico/test_out/live_{suf}.pdf'; f.save_as(path); check(os.path.getsize(path) > 50000 and open(path, 'rb').read(5) == b'%PDF-', f'Exportar PDF descarga un PDF ({os.path.getsize(path)//1024} KB)')
     pg.screenshot(path=f'/workspace/ar-atlas/previews/live_clinicos_{suf}.png')

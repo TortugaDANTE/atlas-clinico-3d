@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const {
   REVIEW_STATUS, defaultReviewStatus, normalizeCaseReviews, applyReview,
-  applyActionReview, reportStatus, reviewCounts, commitReview, isActiveFinding,
+  applyActionReview, reportStatus, reviewCounts, commitReview, commitDocumentReview, isActiveFinding,
   TEXTS, appendAudit,
 } = await import(join(root, 'js/review.js'));
 const { evaluateRules } = await import(join(root, 'js/ia-rules.js'));
@@ -16,7 +16,8 @@ const { ModalityRegistry } = await import(join(root, 'js/ai-hooks.js'));
 
 const ejemplo = JSON.parse(readFileSync(join(root, 'data/case-ejemplo.json'), 'utf8'));
 
-const test = (name, fn) => { fn(); console.log('PASS', name); };
+const tests = [];
+const test = (name, fn) => { tests.push({ name, fn }); };
 
 test('cinco estados y textos de interfaz', () => {
   assert.deepEqual(REVIEW_STATUS, ['propuesta', 'pendiente', 'confirmada', 'descartada', 'modificada']);
@@ -102,4 +103,37 @@ test('detección local no sube el archivo', async () => {
   assert.equal(dcm.kind, 'dicom');
 });
 
+test('solo la ficha informe-* recibe revisión; las demás de interpretacion_ia no', () => {
+  const c = normalizeCaseReviews({
+    findings: [],
+    clinical: { documents: [
+      { id: 'resumen', title: 'Resumen', source: 'interpretacion_ia' },
+      { id: 'informe-medgemma', title: 'Informe IA (propuesta)', source: 'interpretacion_ia', review: { status: 'propuesta', reviewer: null, fecha: null, nota: null } },
+      { id: 'informe-nuevo', title: 'Informe IA', source: 'interpretacion_ia' },
+      { id: 'tc', title: 'TC', source: 'interpretacion_ia' },
+    ] },
+  });
+  const byId = Object.fromEntries(c.clinical.documents.map(d => [d.id, d]));
+  assert.equal(byId['informe-medgemma'].review.status, 'propuesta');
+  assert.equal(byId['informe-nuevo'].review.status, 'propuesta');
+  assert.equal(byId['resumen'].review, undefined);
+  assert.equal(byId['tc'].review, undefined);
+});
+
+test('commitDocumentReview guarda el estado en el historial (fid doc:<id>)', async () => {
+  const added = [];
+  const doc = { id: 'informe-x', title: 'Informe IA (propuesta)', source: 'interpretacion_ia', review: { status: 'propuesta', reviewer: null, fecha: null, nota: null } };
+  const editor = { caseData: { clinical: { documents: [doc] } }, store: { add: async (r) => added.push(r) } };
+  const after = await commitDocumentReview(editor, 'informe-x', { status: 'confirmada', reviewer: 'médico' });
+  assert.equal(after.review.status, 'confirmada');
+  assert.equal(doc.review.status, 'confirmada');
+  assert.equal(added[0].fid, 'doc:informe-x');
+  assert.equal(added[0].kind, 'revision');
+  assert.equal(added[0].after.review.status, 'confirmada');
+});
+
+for (const { name, fn } of tests) {
+  await fn();
+  console.log('PASS', name);
+}
 console.log('OK test_review.mjs');

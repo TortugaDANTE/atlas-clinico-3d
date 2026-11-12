@@ -54,7 +54,7 @@ function fichaHtml(d, { full = false } = {}) {
   if (d.chart) h += chartHtml(d.chart);
   if (d.images?.length) h += `<div class="imgs">${d.images.map(im => `<figure><img data-img="${esc(im.file)}" alt="${esc(im.caption)}" ${full ? '' : 'loading="lazy"'}><figcaption>${esc(im.caption)}</figcaption></figure>`).join('')}</div>`;
   if (!full && d.actions?.length) h += `<div class="acts">${d.actions.map(a => `<button class="btn sm" ${a.fly ? `data-fly="${esc(a.fly)}"` : ''} ${a.overlay ? `data-overlay="${esc(a.overlay)}"` : ''}>${esc(a.label)}</button>`).join('')}</div>`;
-  if (d.review || d.source === 'interpretacion_ia' && d.id && d.id.startsWith('informe-')) {
+  if (d.review || (d.id && String(d.id).startsWith('informe-'))) {
     const st = d.review?.status || 'propuesta';
     const badge = { propuesta: 'PRELIMINAR', pendiente: 'PENDIENTE', confirmada: 'CONFIRMADA', descartada: 'DESCARTADA', modificada: 'MODIFICADA' };
     h += `<div class="ia-rev"><span class="badge ia">${esc(badge[st] || st)}</span>`;

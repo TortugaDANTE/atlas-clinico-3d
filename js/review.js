@@ -99,8 +99,12 @@ export function normalizeCaseReviews(caseData) {
       });
     }
     if (Array.isArray(clinical.documents)) {
+      // Solo las fichas de informe IA (id informe-*) o las que ya traen review.
+      // No se asigna revisión a todas las de source interpretacion_ia.
       clinical.documents = clinical.documents.map(d => {
-        const review = normalizeReview(d.review, { source: d.source });
+        const isInforme = !!(d.id && String(d.id).startsWith('informe-'));
+        if (!d.review && !isInforme) return { ...d };
+        const review = normalizeReview(d.review, { source: d.source || (isInforme ? 'interpretacion_ia' : undefined) });
         return review ? { ...d, review } : { ...d };
       });
     }
