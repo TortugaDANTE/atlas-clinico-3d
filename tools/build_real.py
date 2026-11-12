@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Construye el caso REAL cifrado a partir de los datos locales (fuera del repo).
 Entrada : /workspace/tomo  (STL en mm, vol.npy HU int16, zs.npy, máscaras de riñón)
-Salida  : real/*.bin + real/index.json  (AES-GCM, clave PBKDF2-SHA256)  -> esto SÍ se publica
-          /workspace/_private_ar_medico/*  (texto plano intermedio; NUNCA se versiona)
+Salida  : /workspace/_private_ar_medico/*  (texto plano intermedio; NUNCA se versiona)
+          El cifrado lo hace tools/build_site.py (AR_MEDICO_PASSWORD + CASE_PASSWORD por entorno; nunca versionar contraseñas)
 La contraseña se lee de AR_MEDICO_PASSWORD y no se imprime ni se registra.
 """
 import os, sys, json, gzip, io, hashlib, secrets
@@ -189,18 +189,4 @@ case = {
 }
 open(f'{PRIV}/case.json', 'w').write(json.dumps(case, ensure_ascii=False))
 
-# --- cifrado AES-GCM (clave PBKDF2-SHA256) ---
-pw = os.environ.get('AR_MEDICO_PASSWORD')
-if not pw:
-    print('FALTA AR_MEDICO_PASSWORD: datos listos en carpeta privada, sin cifrar aún.'); sys.exit(2)
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-salt = secrets.token_bytes(16); key = hashlib.pbkdf2_hmac('sha256', pw.encode('utf-8'), salt, ITER, 32); del pw
-aes = AESGCM(key)
-def enc(name, data):
-    iv = secrets.token_bytes(12); blob = iv + aes.encrypt(iv, data, name.encode() + b'|v1')
-    open(os.path.join(OUT, name), 'wb').write(blob); return len(blob)
-for fn in os.listdir(OUT): os.remove(os.path.join(OUT, fn))
-sizes = {'c.bin': enc('c.bin', open(f'{PRIV}/case.json', 'rb').read()), 'm.bin': enc('m.bin', glb), 'v.bin': enc('v.bin', vgz)}
-json.dump({'v': 1, 'cipher': 'AES-256-GCM', 'kdf': 'PBKDF2-SHA256', 'iterations': ITER, 'salt': salt.hex(), 'entry': 'c.bin', 'aad_suffix': '|v1'},
-          open(os.path.join(OUT, 'index.json'), 'w'))
-print('cifrado OK', sizes, 'iter', ITER)
+print('Datos privados listos en', PRIV, '-> ahora: AR_MEDICO_PASSWORD=... CASE_PASSWORD='PRIMER NOMBRE PRIMER APELLIDO' python3 tools/build_site.py')

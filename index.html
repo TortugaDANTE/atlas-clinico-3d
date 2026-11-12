@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Atlas Clínico 3D · Visor anatómico con AR</title>
 <meta name="description" content="Del DICOM al modelo 3D: visor anatómico con realidad aumentada para apoyo a la decisión médica. Demo con datos de ejemplo.">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#0a1017">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a1017'/%3E%3Cpath d='M16 7l7 4v8l-7 4-7-4v-8z' fill='none' stroke='%233fdcff' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
 </head>
-<body class="mode-real">
+<body class="mode-real gated">
 <div id="app">
   <div id="stage"></div>
 
@@ -21,7 +22,7 @@
     </div>
     <div class="case-chip" id="caseChip"><i class="dot"></i><span id="caseChipText">Caso de ejemplo</span></div>
     <nav class="top-actions">
-      <button class="btn ghost" id="btnLock" title="Abrir caso protegido con contraseña">🔒 Caso protegido</button>
+      <button class="btn ghost" id="btnLock" title="Cambiar entre el caso de ejemplo y el caso real">🔒 Caso real</button>
       <button class="btn ghost" id="btnPitch">Presentación</button>
       <button class="btn ghost" id="btnAbout">Acerca de</button>
     </nav>
@@ -111,15 +112,15 @@
     </div>
   </div>
 
-  <div id="gate" class="gate" hidden>
+  <div id="gate" class="gate">
     <form class="gate-card" onsubmit="return false">
       <svg viewBox="0 0 32 32" width="40" height="40" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="8" fill="none" stroke="#3fdcff" stroke-width="2"/><rect x="10" y="14" width="12" height="9" rx="2" fill="none" stroke="#3fdcff" stroke-width="2"/><path d="M12 14v-3a4 4 0 018 0v3" fill="none" stroke="#3fdcff" stroke-width="2"/></svg>
-      <h1>Caso protegido</h1>
-      <p>Los datos están cifrados (AES-256-GCM). Se descifran únicamente en tu navegador; la contraseña no se envía a ningún servidor.</p>
+      <h1 id="gateTitle">Acceso privado</h1>
+      <p id="gateText">Este sitio es privado. Todo el contenido está cifrado (AES-256-GCM) y se descifra únicamente en tu navegador; la contraseña no se envía a ningún servidor.</p>
       <input id="gatePw" type="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña">
-      <button class="btn primary" id="gateGo" type="button">Abrir caso</button>
+      <button class="btn primary" id="gateGo" type="button">Entrar</button>
       <div id="gateMsg" class="gate-msg" role="status"></div>
-      <a class="fine" href="./">← Volver a la demo con datos de ejemplo</a>
+      <a class="fine" id="gateBack" href="./" hidden>← Volver al caso de ejemplo</a>
     </form>
   </div>
   <div id="toast" class="toast" hidden></div>

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Viewer } from './viewer.js';
 import { SliceView, AX } from './slice.js';
 import { VolumeSliceView } from './volslice.js';
-import { openVault } from './unlock.js';
+import { unlock, restore } from './unlock.js';
 import { ARController } from './ar.js';
 import { SRC, sizeText, huText } from './cards.js';
 
@@ -178,7 +178,7 @@ $('#heroClose').addEventListener('click', () => $('#hero').classList.add('gone')
 // ---------- Presentación / Acerca de ----------
 const open = id => { $(id).hidden = false; }; const closeOv = e => { if (e.target.matches('[data-close]') || e.target.classList.contains('overlay')) e.currentTarget.hidden = true; };
 $('#btnPitch').addEventListener('click', () => open('#pitch')); $('#btnAbout').addEventListener('click', () => open('#about'));
-$('#btnLock').addEventListener('click', () => { location.search = '?caso=protegido'; });
+$('#btnLock').textContent = REAL ? '◐ Ver ejemplo' : '🔒 Caso real'; $('#btnLock').addEventListener('click', () => { location.search = REAL ? '' : '?caso=protegido'; });
 $('#pitch').addEventListener('click', closeOv); $('#about').addEventListener('click', closeOv);
 window.addEventListener('keydown', e => { if (e.key === 'Escape') $$('.overlay').forEach(o => o.hidden = true); });
 function renderAbout() {
@@ -189,11 +189,12 @@ function renderAbout() {
   <h2>Cómo cargaría un caso real</h2><p>Un archivo <code>case.json</code> (hallazgos con posición en mm, tamaño, UH, órgano, fuente) más mallas GLB/STL en la misma escala en mm. Los datos se procesan en el navegador, sin subirse a ningún servidor.</p>
   <h2>Tecnología y licencias</h2><ul>${(cr.libs || []).map(l => `<li>${esc(l)}</li>`).join('')}</ul>
   <h2>AR sin marcadores</h2><p>Android (Chrome + ARCore): WebXR con detección de superficies; toca para colocar, arrastra para girar, pellizca para escalar. iPhone/iPad: vista AR del sistema (Quick Look) sobre cualquier superficie. En escritorio: modo orbital 3D.</p>
-  <h2>Aviso</h2><p>${esc(caseData.case.disclaimer)}</p>`;
+  <h2>Aviso</h2><p>${esc(caseData.case.disclaimer)}</p><p><button class="btn ghost" id="btnLockSession">🔒 Bloquear y salir</button></p>`;
+  $('#btnLockSession').onclick = () => { vault?.lock(); location.href = location.pathname; };
 }
 
 // ---------- AR ----------
-let xrOK = false, mvEl = null;
+let xrOK = false, mvEl = null, vault = null;
 // Caso real: el GLB para Quick Look / Scene Viewer se genera EN EL NAVEGADOR con los datos ya descifrados (nunca se sube).
 async function makeARGlb() {
   const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
@@ -211,7 +212,7 @@ async function ensureMV() {
   await import('../vendor/model-viewer.min.js');
   mvEl = document.createElement('model-viewer');
   Object.assign(mvEl.style, { position: 'fixed', width: '2px', height: '2px', opacity: 0, pointerEvents: 'none', left: 0, top: 0 });
-  mvEl.setAttribute('src', REAL ? await makeARGlb() : 'assets/generic_abdomen_ar.glb'); mvEl.setAttribute('ar', ''); mvEl.setAttribute('ar-modes', 'scene-viewer quick-look');
+  mvEl.setAttribute('src', REAL ? await makeARGlb() : URL.createObjectURL(new Blob([await vault.get('ga.bin')], { type: 'model/gltf-binary' }))); mvEl.setAttribute('ar', ''); mvEl.setAttribute('ar-modes', 'scene-viewer quick-look');
   mvEl.setAttribute('ar-placement', 'floor'); mvEl.setAttribute('ar-scale', 'auto'); mvEl.setAttribute('alt', 'Modelo anatómico genérico de ejemplo');
   mvEl.setAttribute('shadow-intensity', '0'); document.body.appendChild(mvEl);
   await customElements.whenDefined('model-viewer'); return mvEl;
@@ -244,14 +245,19 @@ new MutationObserver(updateInsets).observe(document.body, { attributes: true, at
 addEventListener('resize', updateInsets); updateInsets();
 
 // ---------- Arranque ----------
-async function gate() {
+// Pantalla de contraseña reutilizable: action(valor, onProgress) debe lanzar Error si la clave es incorrecta
+function gate(action, o = {}) {
   document.body.classList.add('gated'); const g = $('#gate'), inp = $('#gatePw'), msg = $('#gateMsg'), btn = $('#gateGo');
+  $('#gateTitle').textContent = o.title || 'Acceso privado';
+  if (o.text) $('#gateText').textContent = o.text;
+  inp.placeholder = o.placeholder || 'Contraseña'; inp.setAttribute('aria-label', inp.placeholder); inp.autocomplete = o.auto || 'current-password';
+  $('#gateBack').hidden = !o.back; btn.textContent = o.button || 'Entrar'; btn.disabled = false; msg.textContent = ''; inp.value = '';
   g.hidden = false; inp.focus();
   return new Promise(res => {
     const go = async () => {
       if (!inp.value) return; btn.disabled = true; msg.textContent = 'Derivando clave…'; msg.className = 'gate-msg';
       await new Promise(r => setTimeout(r, 30));
-      try { const v = await openVault('real/', inp.value, t => msg.textContent = t); inp.value = ''; g.hidden = true; document.body.classList.remove('gated'); res(v); }
+      try { const v = await action(inp.value, t => msg.textContent = t); inp.value = ''; g.hidden = true; document.body.classList.remove('gated'); res(v); }
       catch (e) { msg.textContent = e.message; msg.className = 'gate-msg err'; btn.disabled = false; inp.select(); }
     };
     btn.onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); };
@@ -259,10 +265,13 @@ async function gate() {
 }
 (async () => {
   try {
-    let base = '', fb = null;
-    if (REAL) { const v = await gate(); caseData = v.caseData; fb = v.fetchBuf; }
-    else { caseData = await (await fetch(params.get('case') || 'data/case-ejemplo.json')).json(); base = params.get('case') ? params.get('case').replace(/[^/]*$/, '') : ''; }
-    await viewer.loadCase(caseData, base, fb); updateInsets(); viewer.initView();
+    // Todo el sitio (demo incluida) está cifrado: primero la contraseña (o la clave de esta pestaña), luego el caso pedido
+    vault = await restore('vault/') || await gate((pw, t) => unlock('vault/', pw, t));
+    document.body.classList.remove('gated'); $('#gate').hidden = true;
+    if (REAL && vault.isCaseProtected('c.bin') && !await vault.hasCaseKey('c.bin'))
+      await gate(pw => vault.unlockCase('c.bin', pw), { title: 'Caso protegido', text: 'Este caso tiene una segunda llave. Escribe el primer nombre y el primer apellido del paciente (sin importar mayúsculas ni acentos). Se descifra solo en tu navegador.', placeholder: 'Primer nombre y primer apellido', auto: 'off', button: 'Abrir caso', back: true });
+    const opened = await vault.openCase(REAL ? 'c.bin' : 'd.bin'); caseData = opened.caseData; const fb = opened.fetchBuf;
+    await viewer.loadCase(caseData, '', fb); updateInsets(); viewer.initView();
     if (caseData.volume) {
       const buf = await fb(caseData.volume.file); slice = new VolumeSliceView($('#sliceCanvas'), viewer, new Uint8Array(buf), caseData.volume);
       document.querySelector('#right .tag').textContent = 'estudio real';
@@ -272,7 +281,7 @@ async function gate() {
     $('#caseChipText').textContent = `${caseData.case.title} · ${caseData.case.subtitle}`;
     $('.hero-k').textContent = REAL ? 'CASO REAL · CONFIDENCIAL' : 'CASO CLÍNICO DE EJEMPLO';
     $('.hero-t').textContent = caseData.case.subtitle;
-    if (REAL) { $('#disclaimer').textContent = caseData.case.disclaimer; $('.dot').style.background = '#ff6b6b'; $('#btnLock').hidden = true; document.title = 'Atlas Clínico 3D'; }
+    if (REAL) { $('#disclaimer').textContent = caseData.case.disclaimer; $('.dot').style.background = '#ff6b6b'; document.title = 'Atlas Clínico 3D'; }
     renderLayers(); renderFindings(); renderCase(); renderAbout();
     syncSlice(viewer.findings[0].id, false);
     await initAR();

@@ -1,1 +1,0 @@
-{"v": 1, "cipher": "AES-256-GCM", "kdf": "PBKDF2-SHA256", "iterations": 1000000, "salt": "acb9f7072de079d23770d85cae97cd00", "entry": "c.bin", "aad_suffix": "|v1"}

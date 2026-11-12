@@ -54,20 +54,21 @@ Carga: `?case=ruta/al/case.json` (las rutas de mallas son relativas a ese JSON).
 ## Licencias
 Modelo procedural propio: CC0. three.js (MIT). @google/model-viewer 3.5.0 (Apache-2.0).
 
-## Caso real protegido (`?caso=protegido`)
+## Sitio privado con dos contraseñas
 
-El caso real (modelo 3D, hallazgos, cortes del estudio) **no está en claro en este repositorio**.
-Se publica cifrado en `real/` (`c.bin` caso, `m.bin` modelo GLB, `v.bin` volumen reducido, `index.json` parámetros KDF).
+Todo el sitio (demo incluida) está cifrado en `vault/` y se publica como sitio estático (repo público `atlas-clinico-3d-web`, solo app + `vault/`).
 
-- Cifrado: AES-256-GCM; clave derivada con PBKDF2-SHA256 (1 000 000 iteraciones, sal aleatoria de 16 bytes).
-- Formato de archivo: `iv(12) || ciphertext+tag`, AAD = `nombre|v1`.
-- Se descifra en el navegador (WebCrypto) tras la pantalla de contraseña; nada se sube a ningún servidor.
-- El nombre del paciente solo existe dentro del payload cifrado.
+1. **Contraseña del sitio**: PBKDF2-SHA256 (1 000 000 it., sal aleatoria) → AES-256-GCM. Sin ella no se ve nada, ni la demo.
+2. **Contraseña del caso**: primer nombre + primer apellido del paciente (se normaliza: mayúsculas, sin acentos, espacios colapsados). Capa interior AES-256-GCM, solo para el caso real: `c.bin`, `m.bin`, `v.bin`.
+
+- Formato por capa: `iv(12) || ciphertext+tag`, AAD = `nombre|v1` (sitio) / `nombre|case1` (caso).
+- Se descifra en el navegador (WebCrypto); nada sale del navegador. Las claves derivadas viven solo en `sessionStorage` de la pestaña (botón «Bloquear y salir» en *Acerca de*).
+- El nombre del paciente solo existe dentro del payload cifrado. No se versiona ninguna contraseña ni dato en claro.
 - Los hallazgos son interpretación por IA; no hay reporte oficial de radiología.
 
-Reconstruir (requiere el estudio en `/workspace/tomo` y `/workspace/_private_ar_medico/identity.json`, ambos fuera del repo):
+Reconstruir (estudio en `/workspace/tomo` e identidad en `/workspace/_private_ar_medico/identity.json`, fuera del repo):
 
-    AR_MEDICO_PASSWORD='…' python3 tools/build_real.py
-
-`AR_MEDICO_PASSWORD` debe ser una frase larga y única: quien tenga los archivos cifrados puede intentar adivinarla sin conexión.
-`node tools/test_crypto_node.mjs` verifica el formato con WebCrypto de Node.
+    python3 tools/build_real.py
+    AR_MEDICO_PASSWORD='…' CASE_PASSWORD='PRIMER NOMBRE PRIMER APELLIDO' python3 tools/build_site.py
+    tools/export_site.sh /ruta/del/repo-web      # app + vault/ cifrado + robots.txt (noindex)
+    AR_MEDICO_PASSWORD='…' CASE_PASSWORD_ALT='…' python3 tools/verify_site.py https://…/   # verificación extremo a extremo
