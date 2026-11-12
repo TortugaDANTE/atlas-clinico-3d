@@ -24,7 +24,13 @@ rd = lambda p: open(p, 'rb').read()
 demo = json.load(open(f'{ROOT}/data/case-ejemplo.json')); demo['assets'] = {'assets/generic_abdomen.glb': 'g.bin'}
 enc('k.bin', b'atlas-clinico-3d:ok')
 enc('d.bin', json.dumps(demo, ensure_ascii=False).encode()); enc('g.bin', rd(f'{ROOT}/assets/generic_abdomen.glb')); enc('ga.bin', rd(f'{ROOT}/assets/generic_abdomen_ar.glb'))
-enc('ck.bin', b'atlas-clinico-3d:case-ok'); enc('c.bin', rd(f'{PRIV}/case.json')); enc('m.bin', rd(f'{PRIV}/model.glb')); enc('v.bin', rd(f'{PRIV}/volume.bin.gz'))
+case = json.load(open(f'{PRIV}/case.json'))
+# Documentos clínicos opcionales (laboratorio, impresión…): viven solo en la carpeta privada y entran únicamente al payload cifrado
+if os.path.exists(f'{PRIV}/clinical.json'):
+    cl = json.load(open(f'{PRIV}/clinical.json')); case['clinical'] = cl['clinical']
+    drop = cl.get('review_points_drop_containing')
+    case['review_points'] = [p for p in case.get('review_points', []) if not (drop and drop in p['text'])] + cl.get('review_points_add', [])
+enc('ck.bin', b'atlas-clinico-3d:case-ok'); enc('c.bin', json.dumps(case, ensure_ascii=False).encode()); enc('m.bin', rd(f'{PRIV}/model.glb')); enc('v.bin', rd(f'{PRIV}/volume.bin.gz'))
 json.dump({'v': 2, 'cipher': 'AES-256-GCM', 'kdf': 'PBKDF2-SHA256', 'iterations': ITER, 'salt': salt.hex(), 'check': 'k.bin', 'aad_suffix': '|v1',
            'cases': {'c.bin': {'salt': csalt.hex(), 'iterations': ITER, 'check': 'ck.bin', 'files': sorted(CASE_FILES), 'aad_suffix': '|case1'}}}, open(f'{OUT}/index.json', 'w'))
 print('vault OK:', sorted(os.listdir(OUT)))
